@@ -550,6 +550,23 @@
       <div class="card-body"><svg class="svg-third" id="svg-heatmap" viewBox="0 0 640 320"></svg></div>
       <div class="card-foot"><span>支持 Token / PR / Commit 三维热力切换 · 悬停查看当日明细</span></div>
     </section>
+
+    <!-- Row 7 (3-up): 13 Animated Funnel + 14 Chord Diagram + 15 Animated Beeswarm -->
+    <section class="card span-4" id="card-funnel">
+      <div class="card-head">
+        <div>
+          <div class="card-kicker"><span class="card-num">13</span>转化漏斗灌注 · Animated Funnel</div>
+          <h2 class="card-title">PR 研发交付转化漏斗</h2>
+        </div>
+        <div class="card-metric-wrap">
+          <div class="card-metric" id="m-funnel">—</div>
+          <div class="card-sub" id="s-funnel">端到端发布转化率</div>
+        </div>
+      </div>
+      <div class="card-ctrl" id="c-funnel"></div>
+      <div class="card-body"><svg class="svg-third" id="svg-funnel" viewBox="0 0 640 320"></svg></div>
+      <div class="card-foot"><span>梯形转化层逐级从上向下灌注展开 · 实时标注步进转化率</span></div>
+    </section>
   </main>
 </div>
 
@@ -1919,6 +1936,89 @@ function initHeatmap() {
   return () => { applyMetric(); };
 }
 
+// ============================================================================
+// 13. ANIMATED FUNNEL (Third Width 640x320, Top-to-Bottom Pouring Trapezoids)
+// ============================================================================
+function initFunnel() {
+  const svg = document.getElementById('svg-funnel');
+  const ctrl = document.getElementById('c-funnel');
+  const mEl = document.getElementById('m-funnel');
+  const sEl = document.getElementById('s-funnel');
+
+  const stages = [
+    { name: 'AI 生成草稿', val: Math.round(TOT_COM * 1.18), col: PALETTE[1] },
+    { name: '本地构建通过', val: TOT_COM, col: PALETTE[2] },
+    { name: '提交 Pull Request', val: Math.round(TOT_PR * 1.24), col: PALETTE[0] },
+    { name: 'CI + Review 通过', val: TOT_PR, col: PALETTE[3] },
+    { name: '合入并上线生产', val: Math.round(TOT_PR * 0.91), col: PALETTE[5] },
+  ];
+  const topVal = stages[0].val;
+  const endRate = ((stages[stages.length - 1].val / topVal) * 100).toFixed(1) + '%';
+  mEl.textContent = endRate;
+  sEl.textContent = `${fmtInt(stages[stages.length - 1].val)} / ${fmtInt(topVal)} 端到端交付`;
+  ctrl.innerHTML = `<span class="ctrl-note">5 级研发交付漏斗 · 自上而下依次灌注展开</span>`;
+
+  addDefs(svg, 'fn');
+  const cx = 250, pT = 18, layerH = 48, gap = 8, maxW = 390;
+  const rows = stages.map((st, idx) => {
+    const wTop = Math.max(76, (st.val / topVal) * maxW);
+    const nextVal = idx < stages.length - 1 ? stages[idx + 1].val : st.val * 0.84;
+    const wBot = Math.max(66, (nextVal / topVal) * maxW);
+    const y0 = pT + idx * (layerH + gap);
+    const g = el('g', { style: 'cursor:pointer' }, svg);
+    const poly = el('polygon', { fill: `url(#fn-g-${st.col.id})`, stroke: 'rgba(255,255,255,0.22)', 'stroke-width': 1, filter: 'url(#fn-glow)' }, g);
+    const tName = el('text', { x: cx, y: y0 + 21, fill: '#fff', 'font-size': 12.5, 'font-weight': 700, 'text-anchor': 'middle', opacity: 0 }, g);
+    tName.textContent = st.name;
+    const tVal = el('text', { x: cx, y: y0 + 38, fill: 'rgba(255,255,255,0.85)', 'font-size': 11, 'text-anchor': 'middle', opacity: 0 }, g);
+    tVal.textContent = `${fmtInt(st.val)}  (${((st.val / topVal) * 100).toFixed(1)}%)`;
+
+    const stepConv = idx === 0 ? '100%' : ((st.val / stages[idx - 1].val) * 100).toFixed(1) + '%';
+    const rLine = el('line', { x1: cx + wTop / 2 + 6, y1: y0 + layerH / 2, x2: 472, y2: y0 + layerH / 2, stroke: 'rgba(148,173,224,0.28)', 'stroke-dasharray': '3 3', opacity: 0 }, g);
+    const rTxt = el('text', { x: 478, y: y0 + layerH / 2 + 4, fill: '#b8c8ee', 'font-size': 11, 'font-weight': 600, opacity: 0 }, g);
+    rTxt.textContent = idx === 0 ? '基准 100%' : `步进 ${stepConv}`;
+
+    g.addEventListener('mousemove', e => {
+      showTip(e, st.name, st.col.solid, [
+        ['数量', fmtInt(st.val)],
+        ['总占比', ((st.val / topVal) * 100).toFixed(1) + '%'],
+        ['较上一步转化', stepConv],
+      ]);
+    });
+    g.addEventListener('mouseleave', hideTip);
+    return { poly, tName, tVal, rLine, rTxt, wTop, wBot, y0, delay: idx * 210, dur: 680 };
+  });
+
+  let t0 = performance.now(), fnRun = false;
+  function loop(ts) {
+    let any = false;
+    rows.forEach(r => {
+      const p = Math.min(1, Math.max(0, (ts - t0 - r.delay) / r.dur));
+      const e = 1 - Math.pow(1 - p, 3);
+      const curH = layerH * e;
+      const curBotW = r.wTop + (r.wBot - r.wTop) * e;
+      const pts = [
+        `${(cx - r.wTop / 2).toFixed(1)},${r.y0.toFixed(1)}`,
+        `${(cx + r.wTop / 2).toFixed(1)},${r.y0.toFixed(1)}`,
+        `${(cx + curBotW / 2).toFixed(1)},${(r.y0 + curH).toFixed(1)}`,
+        `${(cx - curBotW / 2).toFixed(1)},${(r.y0 + curH).toFixed(1)}`,
+      ].join(' ');
+      r.poly.setAttribute('points', pts);
+      r.poly.setAttribute('opacity', p > 0 ? Math.min(1, p * 2.5).toFixed(2) : '0');
+      const op = p > 0.35 ? ((p - 0.35) / 0.65).toFixed(2) : '0';
+      r.tName.setAttribute('opacity', op);
+      r.tVal.setAttribute('opacity', op);
+      r.rLine.setAttribute('opacity', op);
+      r.rTxt.setAttribute('opacity', op);
+      if (p < 1) any = true;
+    });
+    if (any) requestAnimationFrame(loop);
+    else fnRun = false;
+  }
+  function kick() { t0 = performance.now(); if (!fnRun) { fnRun = true; requestAnimationFrame(loop); } }
+  kick();
+  return kick;
+}
+
 // Mount charts (every card triggers on scroll-in and auto-replays every 60s while visible)
 onVisible('card-race', initRace);
 onVisible('card-treemap', initTreemap);
@@ -1932,6 +2032,7 @@ onVisible('card-linerace', initLineRace);
 onVisible('card-radar', initRadar);
 onVisible('card-sunburst', initSunburst);
 onVisible('card-heatmap', initHeatmap);
+onVisible('card-funnel', initFunnel);
 </script>
 </body>
 </html>
