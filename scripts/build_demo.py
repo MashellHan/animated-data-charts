@@ -102,25 +102,119 @@ HTML = r"""<!DOCTYPE html>
   :root {
     --bg-0: #080d1a;
     --bg-1: #0e1528;
+    --bg-rad-1: rgba(76, 114, 214, 0.22);
+    --bg-rad-2: rgba(155, 92, 224, 0.16);
+    --topbar-bg: rgba(14, 21, 38, 0.8);
+    --topbar-shadow: 0 14px 40px rgba(2, 6, 20, 0.5);
     --card: rgba(19, 28, 50, 0.74);
     --card-border: rgba(148, 173, 224, 0.15);
     --card-hi: rgba(255, 255, 255, 0.08);
+    --card-shadow: 0 18px 46px rgba(2, 6, 20, 0.55);
+    --foot-bg: rgba(8, 12, 24, 0.28);
+    --foot-border: rgba(255, 255, 255, 0.055);
     --ink: #f1f5ff;
+    --ink-strong: #ffffff;
     --ink-2: #9ba8c7;
     --ink-3: #647396;
+    --metric-grad: linear-gradient(180deg, #ffffff 0%, #c7d7ff 100%);
+    --brand-link: #9ec0ff;
+    --brand-link-line: rgba(158, 192, 255, 0.35);
+    --brand-link-hover: #ffffff;
+    --num-bg: rgba(108, 155, 242, 0.18);
+    --num-ink: #a9c7ff;
+    --play-bg: linear-gradient(180deg, #eef3ff 0%, #cfdcf8 100%);
+    --play-border: rgba(180, 205, 255, 0.35);
+    --play-ink: #0e172a;
+    --play-shadow: 0 3px 12px rgba(108, 155, 242, 0.28);
+    --sec-bg: rgba(255, 255, 255, 0.05);
+    --sec-border: rgba(255, 255, 255, 0.12);
+    --sec-hover: rgba(255, 255, 255, 0.1);
+    --sec-act-bg: rgba(108, 155, 242, 0.24);
+    --sec-act-border: rgba(108, 155, 242, 0.56);
+    --sec-act-ink: #ffffff;
     --track: rgba(148, 173, 224, 0.16);
+    --tip-bg: rgba(9, 14, 28, 0.95);
+    --tip-border: rgba(148, 173, 224, 0.3);
+    --tip-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+    /* SVG semantic tokens */
+    --svg-ink: #eef3ff;
+    --svg-ink-hi: #ffffff;
+    --svg-ink-2: #b8c8ee;
+    --svg-ink-3: #94a3c7;
+    --svg-axis: #7584a8;
+    --svg-grid: rgba(148, 173, 224, 0.11);
+    --svg-grid-strong: rgba(148, 173, 224, 0.28);
+    --svg-row-bg: rgba(255, 255, 255, 0.024);
+    --svg-track: rgba(255, 255, 255, 0.03);
+    --svg-badge-bg: rgba(12, 19, 36, 0.9);
+    --svg-node-bg: #0b1020;
+    --svg-scan: #eef3ff;
+    --svg-sep: rgba(8, 13, 26, 0.7);
+  }
+  html[data-theme="light"] {
+    --bg-0: #eef3fb;
+    --bg-1: #e4ecf8;
+    --bg-rad-1: rgba(92, 134, 232, 0.16);
+    --bg-rad-2: rgba(167, 116, 232, 0.12);
+    --topbar-bg: rgba(255, 255, 255, 0.86);
+    --topbar-shadow: 0 10px 30px rgba(24, 42, 82, 0.08);
+    --card: rgba(255, 255, 255, 0.84);
+    --card-border: rgba(74, 102, 158, 0.16);
+    --card-hi: rgba(255, 255, 255, 0.95);
+    --card-shadow: 0 14px 36px rgba(24, 42, 82, 0.09);
+    --foot-bg: rgba(235, 241, 252, 0.65);
+    --foot-border: rgba(74, 102, 158, 0.1);
+    --ink: #0f172a;
+    --ink-strong: #0b1324;
+    --ink-2: #475569;
+    --ink-3: #64748b;
+    --metric-grad: linear-gradient(180deg, #0f172a 0%, #334155 100%);
+    --brand-link: #2563eb;
+    --brand-link-line: rgba(37, 99, 235, 0.35);
+    --brand-link-hover: #1d4ed8;
+    --num-bg: rgba(59, 130, 246, 0.12);
+    --num-ink: #2563eb;
+    --play-bg: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+    --play-border: rgba(15, 23, 42, 0.35);
+    --play-ink: #f8fafc;
+    --play-shadow: 0 3px 10px rgba(15, 23, 42, 0.18);
+    --sec-bg: rgba(15, 23, 42, 0.045);
+    --sec-border: rgba(15, 23, 42, 0.12);
+    --sec-hover: rgba(15, 23, 42, 0.09);
+    --sec-act-bg: rgba(37, 99, 235, 0.14);
+    --sec-act-border: rgba(37, 99, 235, 0.45);
+    --sec-act-ink: #1d4ed8;
+    --track: rgba(15, 23, 42, 0.14);
+    --tip-bg: rgba(255, 255, 255, 0.96);
+    --tip-border: rgba(74, 102, 158, 0.22);
+    --tip-shadow: 0 12px 28px rgba(15, 23, 42, 0.14);
+    /* SVG semantic tokens */
+    --svg-ink: #0f172a;
+    --svg-ink-hi: #0b1324;
+    --svg-ink-2: #334155;
+    --svg-ink-3: #475569;
+    --svg-axis: #64748b;
+    --svg-grid: rgba(15, 23, 42, 0.10);
+    --svg-grid-strong: rgba(15, 23, 42, 0.24);
+    --svg-row-bg: rgba(15, 23, 42, 0.032);
+    --svg-track: rgba(15, 23, 42, 0.06);
+    --svg-badge-bg: rgba(255, 255, 255, 0.94);
+    --svg-node-bg: #ffffff;
+    --svg-scan: #1e293b;
+    --svg-sep: rgba(255, 255, 255, 0.85);
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body {
     background:
-      radial-gradient(1400px 680px at 12% -8%, rgba(76, 114, 214, 0.22), transparent 60%),
-      radial-gradient(1100px 600px at 88% 2%, rgba(155, 92, 224, 0.16), transparent 55%),
+      radial-gradient(1400px 680px at 12% -8%, var(--bg-rad-1), transparent 60%),
+      radial-gradient(1100px 600px at 88% 2%, var(--bg-rad-2), transparent 55%),
       linear-gradient(180deg, var(--bg-0) 0%, var(--bg-1) 100%);
     color: var(--ink);
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Hiragino Sans GB", "Segoe UI", sans-serif;
     -webkit-font-smoothing: antialiased;
     min-height: 100vh;
     overflow-x: hidden;
+    transition: background 0.25s ease, color 0.2s ease;
   }
 
   /* Generous wide viewport (1680px) with max 2 cards per row */
@@ -140,9 +234,12 @@ HTML = r"""<!DOCTYPE html>
     padding: 14px 20px;
     margin-bottom: 16px;
     border-radius: 18px;
-    background: rgba(14, 21, 38, 0.8);
+    background: var(--topbar-bg);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
     border: 1px solid var(--card-border);
-    box-shadow: 0 14px 40px rgba(2, 6, 20, 0.5), inset 0 1px 0 var(--card-hi);
+    box-shadow: var(--topbar-shadow), inset 0 1px 0 var(--card-hi);
+    transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
   }
   .topbar-left {
     display: flex;
@@ -160,15 +257,15 @@ HTML = r"""<!DOCTYPE html>
     display: grid; place-items: center;
     box-shadow: 0 3px 12px rgba(108, 155, 242, 0.45);
   }
-  .brand-title { font-size: 16px; font-weight: 700; color: #fff; letter-spacing: -0.01em; }
+  .brand-title { font-size: 16px; font-weight: 700; color: var(--ink-strong); letter-spacing: -0.01em; }
   .brand-sub { font-size: 11.5px; color: var(--ink-2); margin-top: 2px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .brand-link {
-    color: #9ec0ff;
+    color: var(--brand-link);
     text-decoration: none;
-    border-bottom: 1px solid rgba(158, 192, 255, 0.35);
+    border-bottom: 1px solid var(--brand-link-line);
     transition: color 0.15s ease, border-color 0.15s ease;
   }
-  .brand-link:hover { color: #fff; border-color: rgba(255, 255, 255, 0.7); }
+  .brand-link:hover { color: var(--brand-link-hover); border-color: var(--brand-link-hover); }
 
   .kpi-strip {
     display: flex;
@@ -183,7 +280,7 @@ HTML = r"""<!DOCTYPE html>
     font-size: 19px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
-    background: linear-gradient(180deg, #fff 0%, #c8d8ff 100%);
+    background: var(--metric-grad);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     line-height: 1.1;
@@ -193,15 +290,28 @@ HTML = r"""<!DOCTYPE html>
     color: var(--ink-3);
     margin-top: 2px;
   }
-  .mock-pill {
-    font-size: 11px;
-    color: #c5d7ff;
-    background: rgba(108, 155, 242, 0.16);
-    border: 1px solid rgba(108, 155, 242, 0.36);
-    padding: 5px 12px;
+  .theme-toggle {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink);
+    background: var(--sec-bg);
+    border: 1px solid var(--card-border);
+    padding: 6px 13px;
     border-radius: 999px;
+    cursor: pointer;
     white-space: nowrap;
+    transition: background 0.18s ease, border-color 0.18s ease, transform 0.14s ease;
   }
+  .theme-toggle:hover {
+    background: var(--sec-hover);
+    border-color: var(--sec-act-border);
+    transform: translateY(-1px);
+  }
+  .theme-toggle svg { width: 14px; height: 14px; display: block; flex-shrink: 0; }
 
   /* Bento 12-Column Grid: max 2 cards per row (span-12 full-width + span-6 half-width) */
   .bento {
@@ -224,10 +334,11 @@ HTML = r"""<!DOCTYPE html>
     -webkit-backdrop-filter: blur(20px);
     border: 1px solid var(--card-border);
     border-radius: 18px;
-    box-shadow: 0 18px 46px rgba(2, 6, 20, 0.55), inset 0 1px 0 var(--card-hi);
+    box-shadow: var(--card-shadow), inset 0 1px 0 var(--card-hi);
     overflow: hidden;
     display: flex;
     flex-direction: column;
+    transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
   }
   .card-head {
     display: flex;
@@ -249,8 +360,8 @@ HTML = r"""<!DOCTYPE html>
   .card-num {
     font-size: 10px;
     font-weight: 700;
-    color: #a9c7ff;
-    background: rgba(108, 155, 242, 0.18);
+    color: var(--num-ink);
+    background: var(--num-bg);
     padding: 1px 6px;
     border-radius: 5px;
     font-variant-numeric: tabular-nums;
@@ -259,7 +370,7 @@ HTML = r"""<!DOCTYPE html>
     font-size: 18px;
     font-weight: 700;
     letter-spacing: -0.02em;
-    color: #fff;
+    color: var(--ink-strong);
     line-height: 1.15;
   }
   .card-metric-wrap { text-align: right; }
@@ -268,7 +379,7 @@ HTML = r"""<!DOCTYPE html>
     font-weight: 700;
     letter-spacing: -0.03em;
     font-variant-numeric: tabular-nums;
-    background: linear-gradient(180deg, #ffffff 0%, #c7d7ff 100%);
+    background: var(--metric-grad);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     line-height: 1.1;
@@ -290,9 +401,9 @@ HTML = r"""<!DOCTYPE html>
   }
   .play-btn {
     appearance: none;
-    border: 1px solid rgba(180, 205, 255, 0.35);
-    background: linear-gradient(180deg, #eef3ff 0%, #cfdcf8 100%);
-    color: #0e172a;
+    border: 1px solid var(--play-border);
+    background: var(--play-bg);
+    color: var(--play-ink);
     font-size: 12px;
     font-weight: 700;
     padding: 6px 14px;
@@ -301,16 +412,16 @@ HTML = r"""<!DOCTYPE html>
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    box-shadow: 0 3px 12px rgba(108, 155, 242, 0.28);
-    transition: transform 0.14s ease;
+    box-shadow: var(--play-shadow);
+    transition: transform 0.14s ease, background 0.2s ease, color 0.2s ease;
     min-width: 78px;
     justify-content: center;
   }
   .play-btn:hover { transform: translateY(-1px); }
   .sec-btn {
     appearance: none;
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--sec-border);
+    background: var(--sec-bg);
     color: var(--ink);
     font-size: 11.5px;
     font-weight: 600;
@@ -319,11 +430,11 @@ HTML = r"""<!DOCTYPE html>
     cursor: pointer;
     transition: all 0.16s ease;
   }
-  .sec-btn:hover { background: rgba(255, 255, 255, 0.1); }
+  .sec-btn:hover { background: var(--sec-hover); }
   .sec-btn.active {
-    background: rgba(108, 155, 242, 0.24);
-    border-color: rgba(108, 155, 242, 0.56);
-    color: #fff;
+    background: var(--sec-act-bg);
+    border-color: var(--sec-act-border);
+    color: var(--sec-act-ink);
   }
   .ctrl-note { font-size: 11.5px; color: var(--ink-2); }
 
@@ -371,8 +482,8 @@ HTML = r"""<!DOCTYPE html>
 
   .card-foot {
     padding: 9px 18px 11px;
-    border-top: 1px solid rgba(255, 255, 255, 0.055);
-    background: rgba(8, 12, 24, 0.28);
+    border-top: 1px solid var(--foot-border);
+    background: var(--foot-bg);
     font-size: 11px;
     color: var(--ink-3);
     display: flex;
@@ -380,6 +491,7 @@ HTML = r"""<!DOCTYPE html>
     justify-content: space-between;
     gap: 10px;
     flex-wrap: wrap;
+    transition: background 0.25s ease, border-color 0.25s ease;
   }
   .legend { display: flex; gap: 10px; flex-wrap: wrap; }
   .leg-item { display: inline-flex; align-items: center; gap: 5px; color: var(--ink-2); font-size: 11px; }
@@ -389,13 +501,13 @@ HTML = r"""<!DOCTYPE html>
     position: fixed;
     pointer-events: none;
     z-index: 90;
-    background: rgba(9, 14, 28, 0.95);
-    border: 1px solid rgba(148, 173, 224, 0.3);
+    background: var(--tip-bg);
+    border: 1px solid var(--tip-border);
     border-radius: 10px;
     padding: 8px 11px;
     font-size: 12px;
     color: var(--ink);
-    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+    box-shadow: var(--tip-shadow);
     backdrop-filter: blur(12px);
     opacity: 0;
     transform: translateY(4px);
@@ -403,11 +515,21 @@ HTML = r"""<!DOCTYPE html>
     font-variant-numeric: tabular-nums;
   }
   .tooltip.show { opacity: 1; transform: translateY(0); }
-  .tooltip .t-title { font-weight: 700; color: #fff; margin-bottom: 4px; display: flex; align-items: center; gap: 6px; }
+  .tooltip .t-title { font-weight: 700; color: var(--ink-strong); margin-bottom: 4px; display: flex; align-items: center; gap: 6px; }
   .tooltip .t-dot { width: 8px; height: 8px; border-radius: 3px; }
   .tooltip .t-row { display: flex; justify-content: space-between; gap: 14px; color: var(--ink-2); line-height: 1.5; }
-  .tooltip .t-row b { color: #fff; }
+  .tooltip .t-row b { color: var(--ink-strong); }
 </style>
+<script>
+(() => {
+  try {
+    const saved = localStorage.getItem('adc-theme');
+    document.documentElement.setAttribute('data-theme', saved === 'light' ? 'light' : 'dark');
+  } catch (e) {
+    document.documentElement.setAttribute('data-theme', 'dark');
+  }
+})();
+</script>
 </head>
 <body>
 <div class="page">
@@ -435,7 +557,10 @@ HTML = r"""<!DOCTYPE html>
       <div class="kpi"><div class="kpi-v" id="topTok">—</div><div class="kpi-l">30 天总 Token</div></div>
       <div class="kpi"><div class="kpi-v" id="topPr">—</div><div class="kpi-l">30 天总 PR</div></div>
       <div class="kpi"><div class="kpi-v" id="topCom">—</div><div class="kpi-l">30 天总 Commit</div></div>
-      <div class="mock-pill">Auto-Replay · 60s</div>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle Dark / Light Theme">
+        <span id="themeIcon" aria-hidden="true"></span>
+        <span id="themeLabel">Dark</span>
+      </button>
     </div>
   </header>
 
@@ -892,15 +1017,15 @@ function initRace() {
   MODELS.forEach((m, idx) => {
     const col = MCOLOR[m];
     const g = el('g', { style: 'cursor:pointer' }, rowsG);
-    el('rect', { x: 10, y: -5, width: 1220, height: barH + 10, rx: 9, fill: 'rgba(255,255,255,0.024)' }, g);
-    const rk = el('text', { x: 22, y: 19, fill: '#94a3c7', 'font-size': 13, 'font-weight': 700, 'font-variant-numeric': 'tabular-nums' }, g);
+    el('rect', { x: 10, y: -5, width: 1220, height: barH + 10, rx: 9, fill: 'var(--svg-row-bg)' }, g);
+    const rk = el('text', { x: 22, y: 19, fill: 'var(--svg-ink-3)', 'font-size': 13, 'font-weight': 700, 'font-variant-numeric': 'tabular-nums' }, g);
     el('rect', { x: 48, y: 2, width: 24, height: 24, rx: 6, fill: col.solid, 'fill-opacity': 0.22, stroke: col.from, 'stroke-opacity': 0.45 }, g);
     el('text', { x: 60, y: 18, fill: col.from, 'font-size': 12, 'text-anchor': 'middle' }, g).textContent = col.icon;
-    el('text', { x: 82, y: 19, fill: '#eef3ff', 'font-size': 13.5, 'font-weight': 600 }, g).textContent = m;
-    el('rect', { x: barX, y: 0, width: barMaxW, height: barH, rx: 7, fill: 'rgba(255,255,255,0.03)' }, g);
+    el('text', { x: 82, y: 19, fill: 'var(--svg-ink)', 'font-size': 13.5, 'font-weight': 600 }, g).textContent = m;
+    el('rect', { x: barX, y: 0, width: barMaxW, height: barH, rx: 7, fill: 'var(--svg-track)' }, g);
     const bar = el('rect', { x: barX, y: 0, width: 4, height: barH, rx: 7, fill: `url(#r1-g-${col.id})`, filter: 'url(#r1-glow)' }, g);
     const sh = el('rect', { x: barX + 1, y: 1, width: 2, height: 2, rx: 1, fill: 'rgba(255,255,255,0.34)' }, g);
-    const vt = el('text', { x: 1218, y: 19, fill: '#f3f7ff', 'font-size': 14, 'font-weight': 700, 'text-anchor': 'end', 'font-variant-numeric': 'tabular-nums' }, g);
+    const vt = el('text', { x: 1218, y: 19, fill: 'var(--svg-ink-hi)', 'font-size': 14, 'font-weight': 700, 'text-anchor': 'end', 'font-variant-numeric': 'tabular-nums' }, g);
     g.addEventListener('mousemove', e => showTip(e, m, col.solid, [['当前累计', fmtTok(rows[m].val)], ['当前排名', '#' + (rows[m].rank + 1)]]));
     g.addEventListener('mouseleave', hideTip);
     rows[m] = { g, rk, bar, sh, vt, y: rowTop + idx * rowGap, val: 0, rank: idx };
@@ -920,8 +1045,8 @@ function initRace() {
     for (let v = 0; v <= maxV * 1.02; v += step) {
       const x = barX + (v / maxV) * barMaxW;
       if (x > barX + barMaxW + 8) break;
-      el('line', { x1: x, y1: rowTop - 6, x2: x, y2: rowTop + 6 * rowGap - 10, stroke: 'rgba(148,173,224,0.10)', 'stroke-dasharray': v === 0 ? '' : '3 4' }, axisG);
-      el('text', { x, y: 340, fill: '#7080a4', 'font-size': 11, 'text-anchor': 'middle' }, axisG).textContent = v === 0 ? '0' : fmtTok(v);
+      el('line', { x1: x, y1: rowTop - 6, x2: x, y2: rowTop + 6 * rowGap - 10, stroke: 'var(--svg-grid)', 'stroke-dasharray': v === 0 ? '' : '3 4' }, axisG);
+      el('text', { x, y: 340, fill: 'var(--svg-axis)', 'font-size': 11, 'text-anchor': 'middle' }, axisG).textContent = v === 0 ? '0' : fmtTok(v);
     }
     items.forEach((it, rk) => {
       const s = rows[it.name], ty = rowTop + rk * rowGap;
@@ -1115,8 +1240,8 @@ function initMorph() {
     for (let s = STEPS; s >= 0; s--) bp.push([barX + bw * (s / STEPS), by + barH]);
 
     const path = el('path', { fill: `url(#mp-g-${it.color.id})`, stroke: 'rgba(255,255,255,0.22)', filter: 'url(#mp-glow)', style: 'cursor:pointer' }, svg);
-    const lbl = el('text', { fill: '#eef3ff', 'font-size': 11.5, 'font-weight': 600 }, svg); lbl.textContent = it.name;
-    const val = el('text', { fill: '#c8d6f6', 'font-size': 11.5, 'font-weight': 700, 'font-variant-numeric': 'tabular-nums' }, svg);
+    const lbl = el('text', { fill: 'var(--svg-ink)', 'font-size': 11.5, 'font-weight': 600 }, svg); lbl.textContent = it.name;
+    const val = el('text', { fill: 'var(--svg-ink-2)', 'font-size': 11.5, 'font-weight': 700, 'font-variant-numeric': 'tabular-nums' }, svg);
     val.textContent = `${fmtTok(it.value)} (${(frac*100).toFixed(1)}%)`;
     path.addEventListener('mousemove', e => showTip(e, it.name, it.color.solid, [['30 天累计', fmtTok(it.value)], ['占比', (frac*100).toFixed(1) + '%']]));
     path.addEventListener('mouseleave', hideTip);
@@ -1124,8 +1249,8 @@ function initMorph() {
   });
 
   const cG = el('g', { 'pointer-events': 'none' }, svg);
-  el('text', { x: cx, y: cy - 5, fill: '#94a3c7', 'font-size': 11, 'text-anchor': 'middle' }, cG).textContent = '总计 Token';
-  el('text', { x: cx, y: cy + 18, fill: '#fff', 'font-size': 19, 'font-weight': 700, 'text-anchor': 'middle' }, cG).textContent = fmtTok(tot);
+  el('text', { x: cx, y: cy - 5, fill: 'var(--svg-ink-3)', 'font-size': 11, 'text-anchor': 'middle' }, cG).textContent = '总计 Token';
+  el('text', { x: cx, y: cy + 18, fill: 'var(--svg-ink-hi)', 'font-size': 19, 'font-weight': 700, 'text-anchor': 'middle' }, cG).textContent = fmtTok(tot);
   const ease = x => x < 0.5 ? 8 * x * x * x * x : 1 - Math.pow(-2 * x + 2, 4) / 2;
 
   function loop(ts) {
@@ -1238,13 +1363,13 @@ function initSankey() {
     const lG = el('g', { opacity: 0 }, g);
     const ty = n.y + n.h / 2 + 4;
     if (align === 'mid') {
-      el('text', { x: n.x + nw + 10, y: ty - 6, fill: '#fff', 'font-size': 13, 'font-weight': 700 }, lG).textContent = n.name;
-      el('text', { x: n.x + nw + 10, y: ty + 11, fill: '#9ba8c7', 'font-size': 12 }, lG).textContent = fmtTok(n.val);
+      el('text', { x: n.x + nw + 10, y: ty - 6, fill: 'var(--svg-ink-hi)', 'font-size': 13, 'font-weight': 700 }, lG).textContent = n.name;
+      el('text', { x: n.x + nw + 10, y: ty + 11, fill: 'var(--svg-ink-3)', 'font-size': 12 }, lG).textContent = fmtTok(n.val);
     } else if (align === 'right') {
-      el('text', { x: n.x + nw + 10, y: ty, fill: '#eef3ff', 'font-size': 12.5, 'font-weight': 600 }, lG).textContent = `${n.name}  ${fmtTok(n.val)}`;
+      el('text', { x: n.x + nw + 10, y: ty, fill: 'var(--svg-ink)', 'font-size': 12.5, 'font-weight': 600 }, lG).textContent = `${n.name}  ${fmtTok(n.val)}`;
     } else {
-      el('text', { x: n.x + nw + 10, y: n.y + 20, fill: '#fff', 'font-size': 13.5, 'font-weight': 700 }, lG).textContent = n.name;
-      el('text', { x: n.x + nw + 10, y: n.y + 39, fill: '#b8c8ee', 'font-size': 12.5 }, lG).textContent = fmtTok(n.val);
+      el('text', { x: n.x + nw + 10, y: n.y + 20, fill: 'var(--svg-ink-hi)', 'font-size': 13.5, 'font-weight': 700 }, lG).textContent = n.name;
+      el('text', { x: n.x + nw + 10, y: n.y + 39, fill: 'var(--svg-ink-2)', 'font-size': 12.5 }, lG).textContent = fmtTok(n.val);
     }
     nAnims.push({ rect, lG, fullH: n.h, sMs, dMs });
   }
@@ -1321,13 +1446,13 @@ function initBubble() {
 
   for (let yv = 0; yv <= maxY; yv += 0.45e9) {
     const y = ys(yv);
-    el('line', { x1: pL, y1: y, x2: pL + W, y2: y, stroke: 'rgba(148,173,224,0.11)', 'stroke-dasharray': yv === 0 ? '' : '3 4' }, svg);
-    el('text', { x: pL - 8, y: y + 4, fill: '#7584a8', 'font-size': 10.5, 'text-anchor': 'end' }, svg).textContent = yv === 0 ? '0' : fmtTok(yv);
+    el('line', { x1: pL, y1: y, x2: pL + W, y2: y, stroke: 'var(--svg-grid)', 'stroke-dasharray': yv === 0 ? '' : '3 4' }, svg);
+    el('text', { x: pL - 8, y: y + 4, fill: 'var(--svg-axis)', 'font-size': 10.5, 'text-anchor': 'end' }, svg).textContent = yv === 0 ? '0' : fmtTok(yv);
   }
   for (let xv = 0; xv <= 30; xv += 6) {
     const x = xs(xv);
-    el('line', { x1: x, y1: pT, x2: x, y2: pT + H, stroke: 'rgba(148,173,224,0.08)' }, svg);
-    el('text', { x, y: pT + H + 18, fill: '#7584a8', 'font-size': 10.5, 'text-anchor': 'middle' }, svg).textContent = `${xv}天`;
+    el('line', { x1: x, y1: pT, x2: x, y2: pT + H, stroke: 'var(--svg-grid)' }, svg);
+    el('text', { x, y: pT + H + 18, fill: 'var(--svg-axis)', 'font-size': 10.5, 'text-anchor': 'middle' }, svg).textContent = `${xv}天`;
   }
 
   const trG = el('g', {}, svg), bbG = el('g', {}, svg), nds = {};
@@ -1407,8 +1532,8 @@ function initStream() {
   }
   [0, 7, 14, 21, N-1].forEach(i => {
     const x = xAt(i);
-    el('line', { x1: x, y1: pT, x2: x, y2: pT + H, stroke: 'rgba(148,173,224,0.08)' }, svg);
-    el('text', { x, y: pT + H + 18, fill: '#7584a8', 'font-size': 10.5, 'text-anchor': 'middle' }, svg).textContent = shortDay(DAILY[i].day);
+    el('line', { x1: x, y1: pT, x2: x, y2: pT + H, stroke: 'var(--svg-grid)' }, svg);
+    el('text', { x, y: pT + H + 18, fill: 'var(--svg-axis)', 'font-size': 10.5, 'text-anchor': 'middle' }, svg).textContent = shortDay(DAILY[i].day);
   });
 
   const cp = el('clipPath', { id: 'st-cp' }, defs), cr = el('rect', { x: pL, y: 0, width: 0, height: 320 }, cp);
@@ -1419,7 +1544,7 @@ function initStream() {
     el('path', { d, fill: `url(#st-g-${b.col.id})`, 'fill-opacity': 0.92, stroke: 'rgba(255,255,255,0.16)', 'stroke-width': 0.7 }, bG);
   });
 
-  const sLine = el('line', { x1: pL, y1: pT - 4, x2: pL, y2: pT + H + 4, stroke: '#eef3ff', 'stroke-width': 1.5 }, svg);
+  const sLine = el('line', { x1: pL, y1: pT - 4, x2: pL, y2: pT + H + 4, stroke: 'var(--svg-scan)', 'stroke-width': 1.5 }, svg);
   const sDot = el('circle', { cx: pL, cy: pT - 4, r: 4, fill: '#fff', stroke: '#6c9bf2', 'stroke-width': 2 }, svg);
   const ov = el('rect', { x: pL, y: pT, width: W, height: H, fill: 'transparent', style: 'cursor:crosshair' }, svg);
 
@@ -1483,8 +1608,8 @@ function initUnit() {
     if (m === 'byRepo') {
       let cy = 18;
       groups.forEach((g, gi) => {
-        el('text', { x: 8, y: cy + 8, fill: '#eef3ff', 'font-size': 11, 'font-weight': 600 }, lG).textContent = g.name;
-        el('text', { x: 632, y: cy + 8, fill: '#9ba8c7', 'font-size': 10.5, 'text-anchor': 'end' }, lG).textContent = `${g.prs}`;
+        el('text', { x: 8, y: cy + 8, fill: 'var(--svg-ink)', 'font-size': 11, 'font-weight': 600 }, lG).textContent = g.name;
+        el('text', { x: 632, y: cy + 8, fill: 'var(--svg-ink-3)', 'font-size': 10.5, 'text-anchor': 'end' }, lG).textContent = `${g.prs}`;
         const list = units.filter(u => u.gi === gi), cols = 38;
         list.forEach((u, i) => { u.tx = 148 + (i % cols) * 11.5; u.ty = cy + Math.floor(i / cols) * 11.5; });
         cy += Math.max(1, Math.ceil(list.length / cols)) * 11.5 + 14;
@@ -1493,11 +1618,11 @@ function initUnit() {
       [{ k: 'personal', t: 'Personal 个人', x0: 14, cols: 32 }, { k: 'work', t: 'Enterprise 工作', x0: 418, cols: 17 }].forEach(gr => {
         const list = units.filter(u => u.g.cat === gr.k);
         const prs = groups.filter(g => g.cat === gr.k).reduce((s, g) => s + g.prs, 0);
-        el('text', { x: gr.x0, y: 20, fill: '#fff', 'font-size': 12.5, 'font-weight': 700 }, lG).textContent = `${gr.t} · ${fmtInt(prs)} PR`;
+        el('text', { x: gr.x0, y: 20, fill: 'var(--svg-ink-hi)', 'font-size': 12.5, 'font-weight': 700 }, lG).textContent = `${gr.t} · ${fmtInt(prs)} PR`;
         list.forEach((u, i) => { u.tx = gr.x0 + (i % gr.cols) * 11.8; u.ty = 38 + Math.floor(i / gr.cols) * 11.8; });
       });
     } else {
-      el('text', { x: 18, y: 20, fill: '#fff', 'font-size': 12.5, 'font-weight': 700 }, lG).textContent = `全部 ${fmtInt(totPr)} PR · 动态波浪矩阵`;
+      el('text', { x: 18, y: 20, fill: 'var(--svg-ink-hi)', 'font-size': 12.5, 'font-weight': 700 }, lG).textContent = `全部 ${fmtInt(totPr)} PR · 动态波浪矩阵`;
       units.forEach((u, i) => { u.tx = 18 + (i % 46) * 13.1; u.ty = 44 + Math.floor(i / 46) * 18; });
     }
     units.forEach((u, i) => {
@@ -1574,8 +1699,8 @@ function initWaterfall() {
 
   for (let i = 0; i <= 4; i++) {
     const v = (maxY / 4) * i, y = ys(v);
-    el('line', { x1: pL, y1: y, x2: pL + W, y2: y, stroke: 'rgba(148,173,224,0.10)', 'stroke-dasharray': i === 0 ? '' : '3 4' }, svg);
-    el('text', { x: pL - 7, y: y + 4, fill: '#7584a8', 'font-size': 10, 'text-anchor': 'end' }, svg).textContent = i === 0 ? '0' : fmtTok(v);
+    el('line', { x1: pL, y1: y, x2: pL + W, y2: y, stroke: 'var(--svg-grid)', 'stroke-dasharray': i === 0 ? '' : '3 4' }, svg);
+    el('text', { x: pL - 7, y: y + 4, fill: 'var(--svg-axis)', 'font-size': 10, 'text-anchor': 'end' }, svg).textContent = i === 0 ? '0' : fmtTok(v);
   }
 
   const bars = [];
@@ -1588,9 +1713,9 @@ function initWaterfall() {
       conn = el('line', { x1: bx + bw, y1: cy, x2: ncx - bw / 2, y2: cy, stroke: 'rgba(180,205,255,0.42)', 'stroke-dasharray': '3 3', opacity: 0 }, svg);
     }
     const rect = el('rect', { x: bx, y: yB, width: bw, height: 0, rx: 6, fill: `url(#wf-vg-${st.col.id})`, stroke: 'rgba(255,255,255,0.24)', filter: 'url(#wf-glow)', style: 'cursor:pointer' }, svg);
-    const vt = el('text', { x: cx, y: yT - 6, fill: '#f1f5ff', 'font-size': 10, 'font-weight': 700, 'text-anchor': 'middle', opacity: 0 }, svg);
+    const vt = el('text', { x: cx, y: yT - 6, fill: 'var(--svg-ink)', 'font-size': 10, 'font-weight': 700, 'text-anchor': 'middle', opacity: 0 }, svg);
     vt.textContent = (st.delta < 0 ? '-' : '') + fmtTok(Math.abs(st.delta));
-    el('text', { x: cx, y: pT + H + 18, fill: '#b7c5e6', 'font-size': 10.5, 'font-weight': 600, 'text-anchor': 'middle' }, svg).textContent = st.name;
+    el('text', { x: cx, y: pT + H + 18, fill: 'var(--svg-ink-2)', 'font-size': 10.5, 'font-weight': 600, 'text-anchor': 'middle' }, svg).textContent = st.name;
     rect.addEventListener('mousemove', e => showTip(e, st.full, st.col.solid, [['数值', (st.delta < 0 ? '-' : '') + fmtTok(Math.abs(st.delta))], ['占比', ((Math.abs(st.delta)/TOT_TOK)*100).toFixed(1)+'%']]));
     rect.addEventListener('mouseleave', hideTip);
     bars.push({ rect, vt, conn, yT, yB, h, isDown: st.delta < 0, delay: idx * 230, dur: 820 });
@@ -1654,15 +1779,15 @@ function initLineRace() {
 
   for (let i = 0; i <= 4; i++) {
     const y = pT + (H / 4) * i;
-    el('line', { x1: pL, y1: y, x2: pL + W, y2: y, stroke: 'rgba(148,173,224,0.10)', 'stroke-dasharray': i === 4 ? '' : '3 5' }, gGrid);
+    el('line', { x1: pL, y1: y, x2: pL + W, y2: y, stroke: 'var(--svg-grid)', 'stroke-dasharray': i === 4 ? '' : '3 5' }, gGrid);
   }
   const yTicks = Array.from({ length: 5 }, (_, i) =>
-    el('text', { x: pL - 10, y: pT + (H / 4) * i + 4, fill: '#7584a8', 'font-size': 11, 'text-anchor': 'end' }, gGrid)
+    el('text', { x: pL - 10, y: pT + (H / 4) * i + 4, fill: 'var(--svg-axis)', 'font-size': 11, 'text-anchor': 'end' }, gGrid)
   );
   [0, 7, 14, 21, N - 1].forEach(i => {
     const x = pL + (i / (N - 1)) * W;
-    el('line', { x1: x, y1: pT, x2: x, y2: pT + H, stroke: 'rgba(148,173,224,0.06)' }, gGrid);
-    el('text', { x, y: pT + H + 20, fill: '#7584a8', 'font-size': 11, 'text-anchor': 'middle' }, gGrid).textContent = shortDay(DAILY[i].day);
+    el('line', { x1: x, y1: pT, x2: x, y2: pT + H, stroke: 'var(--svg-grid)' }, gGrid);
+    el('text', { x, y: pT + H + 20, fill: 'var(--svg-axis)', 'font-size': 11, 'text-anchor': 'middle' }, gGrid).textContent = shortDay(DAILY[i].day);
   });
 
   const series = {};
@@ -1671,8 +1796,8 @@ function initLineRace() {
     const glow = el('path', { fill: 'none', stroke: c.solid, 'stroke-width': 6.5, 'stroke-opacity': 0.22, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, gLines);
     const path = el('path', { fill: 'none', stroke: c.from, 'stroke-width': 2.8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', style: 'cursor:pointer' }, gLines);
     const dot = el('circle', { r: 5, fill: '#fff', stroke: c.solid, 'stroke-width': 2.6, filter: 'url(#lr-glow)' }, gBadges);
-    const bg = el('rect', { width: 174, height: 22, rx: 6, fill: 'rgba(12,19,36,0.88)', stroke: c.solid, 'stroke-opacity': 0.5, 'stroke-width': 1 }, gBadges);
-    const tx = el('text', { fill: '#eef3ff', 'font-size': 11, 'font-weight': 600 }, gBadges);
+    const bg = el('rect', { width: 174, height: 22, rx: 6, fill: 'var(--svg-badge-bg)', stroke: c.solid, 'stroke-opacity': 0.5, 'stroke-width': 1 }, gBadges);
+    const tx = el('text', { fill: 'var(--svg-ink)', 'font-size': 11, 'font-weight': 600 }, gBadges);
     path.addEventListener('mousemove', e => {
       const idx = Math.min(N - 1, Math.round(t));
       showTip(e, m, c.solid, [['日期', CUM[idx].day], ['累计 Token', fmtTok(CUM[idx].models[m])], ['当日 Token', fmtTok(DAILY[idx].models[m])]]);
@@ -1806,13 +1931,13 @@ function initRadar() {
   const gGrid = el('g', {}, svg), gPolys = el('g', {}, svg), gDots = el('g', {}, svg);
   [0.25, 0.5, 0.75, 1].forEach(lvl => {
     const pts = DIMS.map((_, i) => pt(i, R * lvl).map(n => n.toFixed(1)).join(',')).join(' ');
-    el('polygon', { points: pts, fill: lvl === 1 ? 'rgba(108,155,242,0.04)' : 'none', stroke: 'rgba(148,173,224,0.16)', 'stroke-dasharray': lvl === 1 ? '' : '3 4' }, gGrid);
+    el('polygon', { points: pts, fill: lvl === 1 ? 'rgba(108,155,242,0.04)' : 'none', stroke: 'var(--svg-grid)', 'stroke-dasharray': lvl === 1 ? '' : '3 4' }, gGrid);
   });
   DIMS.forEach((d, i) => {
     const [x2, y2] = pt(i, R);
-    el('line', { x1: cx, y1: cy, x2: x2.toFixed(1), y2: y2.toFixed(1), stroke: 'rgba(148,173,224,0.16)' }, gGrid);
+    el('line', { x1: cx, y1: cy, x2: x2.toFixed(1), y2: y2.toFixed(1), stroke: 'var(--svg-grid)' }, gGrid);
     const [lx, ly] = pt(i, R + 22);
-    el('text', { x: lx.toFixed(1), y: (ly + 4).toFixed(1), fill: '#b8c8ee', 'font-size': 11.5, 'font-weight': 600, 'text-anchor': 'middle' }, gGrid).textContent = d;
+    el('text', { x: lx.toFixed(1), y: (ly + 4).toFixed(1), fill: 'var(--svg-ink-2)', 'font-size': 11.5, 'font-weight': 600, 'text-anchor': 'middle' }, gGrid).textContent = d;
   });
 
   const cur = TOP3.map(() => DIMS.map(() => 0.05));
@@ -1832,7 +1957,7 @@ function initRadar() {
   TOP3.forEach((m, i) => {
     const y = 34 + i * 24;
     el('rect', { x: 472, y: y - 8, width: 10, height: 10, rx: 3, fill: MCOLOR[m].solid }, svg);
-    el('text', { x: 488, y: y + 1, fill: '#d6e1ff', 'font-size': 11.5, 'font-weight': 600 }, svg).textContent = m.split(' ')[0];
+    el('text', { x: 488, y: y + 1, fill: 'var(--svg-ink)', 'font-size': 11.5, 'font-weight': 600 }, svg).textContent = m.split(' ')[0];
   });
 
   function loop(ts) {
@@ -1909,9 +2034,9 @@ function initSunburst() {
   addDefs(svg, 'sb');
   const cx = 240, cy = 160, rIn = 40, rStep = 50;
   const gArcs = el('g', {}, svg), gCenter = el('g', { style: 'cursor:pointer' }, svg), gLeg = el('g', {}, svg);
-  const cBg = el('circle', { cx, cy, r: rIn - 4, fill: 'rgba(12,19,36,0.92)', stroke: 'rgba(148,173,224,0.32)', 'stroke-width': 1.5 }, gCenter);
-  const cT1 = el('text', { x: cx, y: cy - 3, fill: '#fff', 'font-size': 12, 'font-weight': 700, 'text-anchor': 'middle' }, gCenter);
-  const cT2 = el('text', { x: cx, y: cy + 14, fill: '#9ba8c7', 'font-size': 10.5, 'text-anchor': 'middle' }, gCenter);
+  const cBg = el('circle', { cx, cy, r: rIn - 4, fill: 'var(--svg-badge-bg)', stroke: 'var(--svg-grid-strong)', 'stroke-width': 1.5 }, gCenter);
+  const cT1 = el('text', { x: cx, y: cy - 3, fill: 'var(--svg-ink-hi)', 'font-size': 12, 'font-weight': 700, 'text-anchor': 'middle' }, gCenter);
+  const cT2 = el('text', { x: cx, y: cy + 14, fill: 'var(--svg-ink-3)', 'font-size': 10.5, 'text-anchor': 'middle' }, gCenter);
   gCenter.onclick = () => { if (stack.length) { focus = stack.pop(); reveal = 0; playing = true; lastTs = performance.now(); updCtrl(); } else if (focus !== root) { focus = root; reveal = 0; playing = true; lastTs = performance.now(); updCtrl(); } };
 
   function arcPath(a0, a1, r0, r1) {
@@ -1950,7 +2075,7 @@ function initSunburst() {
         d: arcPath(it.a0 + gap, it.a1 - gap, r0, r1),
         fill: `url(#sb-dg-${it.node.col.id})`,
         'fill-opacity': it.depth === 1 ? 0.94 : 0.78,
-        stroke: 'rgba(8,13,26,0.7)',
+        stroke: 'var(--svg-sep)',
         'stroke-width': 1,
         style: it.node.children.length ? 'cursor:pointer' : 'cursor:default',
       }, gArcs);
@@ -1976,8 +2101,8 @@ function initSunburst() {
     focus.children.slice(0, 6).forEach((ch, idx) => {
       const y = 46 + idx * 38;
       el('rect', { x: 404, y: y - 9, width: 10, height: 10, rx: 3, fill: ch.col.solid }, gLeg);
-      el('text', { x: 420, y: y, fill: '#eef3ff', 'font-size': 11.5, 'font-weight': 600 }, gLeg).textContent = ch.name.length > 16 ? ch.name.slice(0, 15) + '…' : ch.name;
-      el('text', { x: 420, y: y + 15, fill: '#9ba8c7', 'font-size': 10.5 }, gLeg).textContent = `${fmtInt(ch.val)} (${((ch.val/focus.val)*100).toFixed(1)}%)`;
+      el('text', { x: 420, y: y, fill: 'var(--svg-ink)', 'font-size': 11.5, 'font-weight': 600 }, gLeg).textContent = ch.name.length > 16 ? ch.name.slice(0, 15) + '…' : ch.name;
+      el('text', { x: 420, y: y + 15, fill: 'var(--svg-ink-3)', 'font-size': 10.5 }, gLeg).textContent = `${fmtInt(ch.val)} (${((ch.val/focus.val)*100).toFixed(1)}%)`;
     });
   }
 
@@ -2021,10 +2146,10 @@ function initHeatmap() {
   const gGrid = el('g', {}, svg), gCells = el('g', {}, svg);
 
   DOW.forEach((lbl, i) => {
-    el('text', { x: pL + i * (cw + gap) + cw / 2, y: pT - 12, fill: '#8ea0c6', 'font-size': 11, 'font-weight': 600, 'text-anchor': 'middle' }, gGrid).textContent = lbl;
+    el('text', { x: pL + i * (cw + gap) + cw / 2, y: pT - 12, fill: 'var(--svg-ink-3)', 'font-size': 11, 'font-weight': 600, 'text-anchor': 'middle' }, gGrid).textContent = lbl;
   });
   for (let w = 0; w < 5; w++) {
-    el('text', { x: pL - 10, y: pT + w * (ch + gap) + ch / 2 + 4, fill: '#7584a8', 'font-size': 11, 'text-anchor': 'end' }, gGrid).textContent = `W${w + 1}`;
+    el('text', { x: pL - 10, y: pT + w * (ch + gap) + ch / 2 + 4, fill: 'var(--svg-axis)', 'font-size': 11, 'text-anchor': 'end' }, gGrid).textContent = `W${w + 1}`;
   }
 
   const cells = DAILY.map((d, idx) => {
@@ -2052,11 +2177,11 @@ function initHeatmap() {
     pr:  ['#1c1d3d', '#3f327d', '#6e4bc2', '#a774e8', '#e56189'],
     com: ['#162b36', '#235266', '#3d7d91', '#6ba0b2', '#72a3ff'],
   };
-  el('text', { x: pL, y: 286, fill: '#7584a8', 'font-size': 10.5 }, svg).textContent = '低强度';
+  el('text', { x: pL, y: 286, fill: 'var(--svg-axis)', 'font-size': 10.5 }, svg).textContent = '低强度';
   const legRects = Array.from({ length: 5 }, (_, i) =>
     el('rect', { x: pL + 44 + i * 24, y: 276, width: 18, height: 12, rx: 4, fill: ramps.tok[i] }, svg)
   );
-  el('text', { x: pL + 170, y: 286, fill: '#7584a8', 'font-size': 10.5 }, svg).textContent = '高强度';
+  el('text', { x: pL + 170, y: 286, fill: 'var(--svg-axis)', 'font-size': 10.5 }, svg).textContent = '高强度';
 
   function colorFor(ratio) {
     const pal = ramps[metric];
@@ -2158,8 +2283,8 @@ function initFunnel() {
     tVal.textContent = `${fmtInt(st.val)}  (${((st.val / topVal) * 100).toFixed(1)}%)`;
 
     const stepConv = idx === 0 ? '100%' : ((st.val / stages[idx - 1].val) * 100).toFixed(1) + '%';
-    const rLine = el('line', { x1: cx + wTop / 2 + 6, y1: y0 + layerH / 2, x2: 472, y2: y0 + layerH / 2, stroke: 'rgba(148,173,224,0.28)', 'stroke-dasharray': '3 3', opacity: 0 }, g);
-    const rTxt = el('text', { x: 478, y: y0 + layerH / 2 + 4, fill: '#b8c8ee', 'font-size': 11, 'font-weight': 600, opacity: 0 }, g);
+    const rLine = el('line', { x1: cx + wTop / 2 + 6, y1: y0 + layerH / 2, x2: 472, y2: y0 + layerH / 2, stroke: 'var(--svg-grid-strong)', 'stroke-dasharray': '3 3', opacity: 0 }, g);
+    const rTxt = el('text', { x: 478, y: y0 + layerH / 2 + 4, fill: 'var(--svg-ink-2)', 'font-size': 11, 'font-weight': 600, opacity: 0 }, g);
     rTxt.textContent = idx === 0 ? '基准 100%' : `步进 ${stepConv}`;
 
     g.addEventListener('mousemove', e => {
@@ -2300,7 +2425,7 @@ function initChord() {
     const d = `M${x0.toFixed(1)},${y0.toFixed(1)} A${rOut},${rOut} 0 ${large} 1 ${x1.toFixed(1)},${y1.toFixed(1)} L${x2.toFixed(1)},${y2.toFixed(1)} A${rIn},${rIn} 0 ${large} 0 ${x3.toFixed(1)},${y3.toFixed(1)} Z`;
     const path = el('path', { d, fill: `url(#ch-dg-${a.col.id})`, stroke: 'rgba(255,255,255,0.28)', 'stroke-width': 1, opacity: 0, style: 'cursor:pointer' }, gArc);
     const [lx, ly] = p(a.mid, rOut + 18);
-    const lbl = el('text', { x: lx.toFixed(1), y: (ly + 4).toFixed(1), fill: '#dbe6ff', 'font-size': 11, 'font-weight': 600, 'text-anchor': Math.cos(a.mid) >= 0 ? 'start' : 'end', opacity: 0 }, gArc);
+    const lbl = el('text', { x: lx.toFixed(1), y: (ly + 4).toFixed(1), fill: 'var(--svg-ink)', 'font-size': 11, 'font-weight': 600, 'text-anchor': Math.cos(a.mid) >= 0 ? 'start' : 'end', opacity: 0 }, gArc);
     lbl.textContent = a.m.split(' ')[0];
     path.addEventListener('mouseenter', () => { hoverIdx = idx; applyHover(); });
     path.addEventListener('mouseleave', () => { hoverIdx = -1; applyHover(); hideTip(); });
@@ -2374,12 +2499,12 @@ function initBeeswarm() {
   for (let i = 0; i <= 4; i++) {
     const v = (maxV / 4) * i;
     const x = pL + (v / maxV) * W;
-    el('line', { x1: x, y1: pT, x2: x, y2: pT + H, stroke: 'rgba(148,173,224,0.10)', 'stroke-dasharray': i === 0 ? '' : '3 4' }, gAxis);
-    el('text', { x, y: pT + H + 18, fill: '#7584a8', 'font-size': 10.5, 'text-anchor': 'middle' }, gAxis).textContent = i === 0 ? '0' : fmtTok(v);
+    el('line', { x1: x, y1: pT, x2: x, y2: pT + H, stroke: 'var(--svg-grid)', 'stroke-dasharray': i === 0 ? '' : '3 4' }, gAxis);
+    el('text', { x, y: pT + H + 18, fill: 'var(--svg-axis)', 'font-size': 10.5, 'text-anchor': 'middle' }, gAxis).textContent = i === 0 ? '0' : fmtTok(v);
   }
   const rowLabels = MODELS.map((m, i) => {
     const y = pT + (i + 0.5) * (H / MODELS.length);
-    const t = el('text', { x: pL - 8, y: y + 4, fill: '#9ba8c7', 'font-size': 10, 'font-weight': 600, 'text-anchor': 'end', opacity: 0 }, gAxis);
+    const t = el('text', { x: pL - 8, y: y + 4, fill: 'var(--svg-ink-3)', 'font-size': 10, 'font-weight': 600, 'text-anchor': 'end', opacity: 0 }, gAxis);
     t.textContent = m.split(' ')[0];
     return t;
   });
@@ -2524,11 +2649,11 @@ function initBump() {
   const gGrid = el('g', {}, svg);
   WIN.forEach((w, wi) => {
     const x = xAt(wi);
-    el('line', { x1: x, y1: pT - 10, x2: x, y2: pT + H + 10, stroke: 'rgba(148,173,224,0.12)', 'stroke-dasharray': '3 4' }, gGrid);
-    el('text', { x, y: pT + H + 28, fill: '#9ba8c7', 'font-size': 11.5, 'font-weight': 600, 'text-anchor': 'middle' }, gGrid).textContent = w.label;
+    el('line', { x1: x, y1: pT - 10, x2: x, y2: pT + H + 10, stroke: 'var(--svg-grid)', 'stroke-dasharray': '3 4' }, gGrid);
+    el('text', { x, y: pT + H + 28, fill: 'var(--svg-ink-3)', 'font-size': 11.5, 'font-weight': 600, 'text-anchor': 'middle' }, gGrid).textContent = w.label;
   });
   for (let r = 1; r <= MODELS.length; r++) {
-    el('text', { x: 24, y: yAt(r) + 4, fill: '#647396', 'font-size': 11, 'font-weight': 700 }, gGrid).textContent = `#${r}`;
+    el('text', { x: 24, y: yAt(r) + 4, fill: 'var(--svg-axis)', 'font-size': 11, 'font-weight': 700 }, gGrid).textContent = `#${r}`;
   }
 
   const cp = el('clipPath', { id: 'bp-cp' }, svg.querySelector('defs'));
@@ -2550,14 +2675,14 @@ function initBump() {
     const line = el('path', { d, fill: 'none', stroke: `url(#bp-g-${c.id})`, 'stroke-width': 4.8, 'stroke-linecap': 'round' }, g);
     arr.forEach((pt, wi) => {
       const cx0 = xAt(wi), cy0 = yAt(pt.rank);
-      const dot = el('circle', { cx: cx0, cy: cy0, r: 7, fill: '#0b1020', stroke: c.from, 'stroke-width': 3 }, g);
-      el('text', { x: cx0, y: cy0 + 3.5, fill: '#fff', 'font-size': 9.5, 'font-weight': 700, 'text-anchor': 'middle', 'pointer-events': 'none' }, g).textContent = pt.rank;
+      const dot = el('circle', { cx: cx0, cy: cy0, r: 7, fill: 'var(--svg-node-bg)', stroke: c.from, 'stroke-width': 3 }, g);
+      el('text', { x: cx0, y: cy0 + 3.5, fill: 'var(--svg-ink-hi)', 'font-size': 9.5, 'font-weight': 700, 'text-anchor': 'middle', 'pointer-events': 'none' }, g).textContent = pt.rank;
       dot.addEventListener('mousemove', e => showTip(e, `${m} · ${WIN[wi].label}`, c.solid, [['当周排名', `#${pt.rank}`], ['窗口算力', fmtTok(pt.val)]]));
       dot.addEventListener('mouseleave', hideTip);
     });
-    const lLbl = el('text', { x: pL - 16, y: yAt(arr[0].rank) + 4, fill: '#dbe6ff', 'font-size': 11.5, 'font-weight': 600, 'text-anchor': 'end', opacity: 0 }, gEnd);
+    const lLbl = el('text', { x: pL - 16, y: yAt(arr[0].rank) + 4, fill: 'var(--svg-ink)', 'font-size': 11.5, 'font-weight': 600, 'text-anchor': 'end', opacity: 0 }, gEnd);
     lLbl.textContent = m.split(' ')[0];
-    const rLbl = el('text', { x: pL + W + 16, y: yAt(arr[arr.length - 1].rank) + 4, fill: '#fff', 'font-size': 11.5, 'font-weight': 700, opacity: 0 }, gEnd);
+    const rLbl = el('text', { x: pL + W + 16, y: yAt(arr[arr.length - 1].rank) + 4, fill: 'var(--svg-ink-hi)', 'font-size': 11.5, 'font-weight': 700, opacity: 0 }, gEnd);
     rLbl.textContent = `#${arr[arr.length - 1].rank} ${m.split(' ')[0]}`;
 
     const setHi = name => {
@@ -2617,6 +2742,31 @@ onVisible('card-funnel', initFunnel);
 onVisible('card-chord', initChord);
 onVisible('card-beeswarm', initBeeswarm);
 onVisible('card-bump', initBump);
+
+// Dark / Light Theme Toggle (persisted in localStorage)
+(() => {
+  const btn = document.getElementById("themeToggle");
+  const iconEl = document.getElementById("themeIcon");
+  const lblEl = document.getElementById("themeLabel");
+  if (!btn) return;
+  const MOON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
+  const SUN = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`;
+  function syncUI() {
+    const t = document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
+    iconEl.innerHTML = t === "light" ? SUN : MOON;
+    lblEl.textContent = t === "light" ? "Light" : "Dark";
+    btn.setAttribute("aria-pressed", String(t === "light"));
+    btn.title = t === "light" ? "Switch to Dark Mode" : "Switch to Light Mode";
+  }
+  btn.addEventListener("click", () => {
+    const cur = document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
+    const next = cur === "light" ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", next);
+    try { localStorage.setItem("adc-theme", next); } catch (e) {}
+    syncUI();
+  });
+  syncUI();
+})();
 </script>
 </body>
 </html>
