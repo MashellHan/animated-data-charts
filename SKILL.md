@@ -62,6 +62,8 @@ Live interactive demo: **https://mxhan.com/lib/animated-charts/**
    - Multi-series glowing curves drawing left-to-right across the timeline (`~3.1 days/sec`) with adaptive Y-axis scaling, luminous tip nodes, and collision-free floating right-side rank badges that dynamically overtake.
 10. **Animated Radar (`10`)**
     - Multi-axis glowing translucent polygons morphing smoothly across phases (`2.8s` dwell) with pulsing vertex nodes, manual phase tabs, and hover score breakdown.
+11. **Zoomable Sunburst (`11`)**
+    - Concentric radial hierarchy sweeping smoothly (`1.15s` `easeOutCubic`) on entry; click any inner/middle sector to drill down with breadcrumb trail and click center hub to step back up.
 
 ## Usage Workflow for Agents
 
