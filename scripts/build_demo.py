@@ -123,11 +123,11 @@ HTML = r"""<!DOCTYPE html>
     overflow-x: hidden;
   }
 
-  /* Widened viewport for 1/2/3-column bento density */
+  /* Generous wide viewport (1680px) with max 2 cards per row */
   .page {
-    max-width: 1500px;
+    max-width: 1680px;
     margin: 0 auto;
-    padding: 14px 18px 32px;
+    padding: 18px 24px 42px;
   }
 
   /* Top Hero Header */
@@ -203,22 +203,18 @@ HTML = r"""<!DOCTYPE html>
     white-space: nowrap;
   }
 
-  /* Bento 12-Column Grid: mix of 1-per-row (span-12), 2-per-row (span-6), and 3-per-row (span-4) */
+  /* Bento 12-Column Grid: max 2 cards per row (span-12 full-width + span-6 half-width) */
   .bento {
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
-    gap: 14px;
+    gap: 18px;
   }
   .span-12 { grid-column: span 12; }
   .span-6  { grid-column: span 6; }
-  .span-4  { grid-column: span 4; }
 
-  @media (max-width: 1180px) {
-    .span-4 { grid-column: span 6; }
-  }
-  @media (max-width: 780px) {
-    .span-6, .span-4 { grid-column: span 12; }
-    .page { padding: 12px; }
+  @media (max-width: 1020px) {
+    .span-6 { grid-column: span 12; }
+    .page { padding: 14px; }
   }
 
   /* Chart Card */
@@ -367,15 +363,14 @@ HTML = r"""<!DOCTYPE html>
   }
 
   .card-body {
-    padding: 2px 12px 10px;
+    padding: 4px 18px 14px;
     flex: 1;
   }
-  .svg-full  { width: 100%; height: 300px; display: block; overflow: visible; }
-  .svg-half  { width: 100%; height: 260px; display: block; overflow: visible; }
-  .svg-third { width: 100%; height: 245px; display: block; overflow: visible; }
+  .svg-full  { width: 100%; height: 390px; display: block; overflow: visible; }
+  .svg-half  { width: 100%; height: 375px; display: block; overflow: visible; }
 
   .card-foot {
-    padding: 7px 16px 9px;
+    padding: 9px 18px 11px;
     border-top: 1px solid rgba(255, 255, 255, 0.055);
     background: rgba(8, 12, 24, 0.28);
     font-size: 11px;
@@ -464,7 +459,7 @@ HTML = r"""<!DOCTYPE html>
     </section>
 
     <!-- Row 2 (3-up): 02 Treemap + 03 Chart Morph + 04 Unit Chart -->
-    <section class="card span-4" id="card-treemap">
+    <section class="card span-6" id="card-treemap">
       <div class="card-head">
         <div>
           <div class="card-kicker"><span class="card-num">02</span>实时面积演化与下钻 · Treemap</div>
@@ -476,11 +471,11 @@ HTML = r"""<!DOCTYPE html>
         </div>
       </div>
       <div class="card-ctrl" id="c-treemap"></div>
-      <div class="card-body"><svg class="svg-third" id="svg-treemap" viewBox="0 0 640 320"></svg></div>
+      <div class="card-body"><svg class="svg-half" id="svg-treemap" viewBox="0 0 640 320"></svg></div>
       <div class="card-foot"><span>支持模型时间轴演化 & 8 大仓库点击下钻</span></div>
     </section>
 
-    <section class="card span-4" id="card-morph">
+    <section class="card span-6" id="card-morph">
       <div class="card-head">
         <div>
           <div class="card-kicker"><span class="card-num">03</span>无缝几何过渡 · Chart Morph</div>
@@ -492,11 +487,11 @@ HTML = r"""<!DOCTYPE html>
         </div>
       </div>
       <div class="card-ctrl" id="c-morph"></div>
-      <div class="card-body"><svg class="svg-third" id="svg-morph" viewBox="0 0 640 320"></svg></div>
+      <div class="card-body"><svg class="svg-half" id="svg-morph" viewBox="0 0 640 320"></svg></div>
       <div class="card-foot"><span>默认开启自动循环变形 · 极坐标↔直角坐标逐顶点插值</span></div>
     </section>
 
-    <section class="card span-4" id="card-unit">
+    <section class="card span-6" id="card-unit">
       <div class="card-head">
         <div>
           <div class="card-kicker"><span class="card-num">04</span>颗粒度数量对比 · Unit Chart</div>
@@ -508,7 +503,7 @@ HTML = r"""<!DOCTYPE html>
         </div>
       </div>
       <div class="card-ctrl" id="c-unit"></div>
-      <div class="card-body"><svg class="svg-third" id="svg-unit" viewBox="0 0 640 320"></svg></div>
+      <div class="card-body"><svg class="svg-half" id="svg-unit" viewBox="0 0 640 320"></svg></div>
       <div class="card-foot"><span>按仓库 / Personal-Enterprise / 波浪矩阵实时重排</span></div>
     </section>
 
@@ -530,7 +525,7 @@ HTML = r"""<!DOCTYPE html>
     </section>
 
     <!-- Row 4 (3-up): 06 Animated Bubble + 07 Streamgraph + 08 Waterfall Chart -->
-    <section class="card span-4" id="card-bubble">
+    <section class="card span-6" id="card-bubble">
       <div class="card-head">
         <div>
           <div class="card-kicker"><span class="card-num">06</span>三维动态轨迹 · Animated Bubble Chart</div>
@@ -542,11 +537,11 @@ HTML = r"""<!DOCTYPE html>
         </div>
       </div>
       <div class="card-ctrl" id="c-bubble"></div>
-      <div class="card-body"><svg class="svg-third" id="svg-bubble" viewBox="0 0 640 320"></svg></div>
+      <div class="card-body"><svg class="svg-half" id="svg-bubble" viewBox="0 0 640 320"></svg></div>
       <div class="card-foot"><span>高亮加粗轨迹尾迹 · 3.0 天/秒明快推进</span></div>
     </section>
 
-    <section class="card span-4" id="card-stream">
+    <section class="card span-6" id="card-stream">
       <div class="card-head">
         <div>
           <div class="card-kicker"><span class="card-num">07</span>多模型潮汐波动 · Streamgraph</div>
@@ -558,11 +553,11 @@ HTML = r"""<!DOCTYPE html>
         </div>
       </div>
       <div class="card-ctrl" id="c-stream"></div>
-      <div class="card-body"><svg class="svg-third" id="svg-stream" viewBox="0 0 640 320"></svg></div>
+      <div class="card-body"><svg class="svg-half" id="svg-stream" viewBox="0 0 640 320"></svg></div>
       <div class="card-foot"><span>Silhouette 居中基线 · 连续浮点插值扫描线</span></div>
     </section>
 
-    <section class="card span-4" id="card-waterfall">
+    <section class="card span-6" id="card-waterfall">
       <div class="card-head">
         <div>
           <div class="card-kicker"><span class="card-num">08</span>结构拆解与结余 · Waterfall Chart</div>
@@ -574,7 +569,7 @@ HTML = r"""<!DOCTYPE html>
         </div>
       </div>
       <div class="card-ctrl" id="c-waterfall"></div>
-      <div class="card-body"><svg class="svg-third" id="svg-waterfall" viewBox="0 0 640 320"></svg></div>
+      <div class="card-body"><svg class="svg-half" id="svg-waterfall" viewBox="0 0 640 320"></svg></div>
       <div class="card-foot"><span>从总算力池出发，逐级阶梯从容展开各模型扣减与净新增</span></div>
     </section>
 
@@ -596,7 +591,7 @@ HTML = r"""<!DOCTYPE html>
     </section>
 
     <!-- Row 6 (3-up): 10 Animated Radar + 11 Zoomable Sunburst + 12 Calendar Heatmap -->
-    <section class="card span-4" id="card-radar">
+    <section class="card span-6" id="card-radar">
       <div class="card-head">
         <div>
           <div class="card-kicker"><span class="card-num">10</span>多维能力形态 · Animated Radar</div>
@@ -608,11 +603,11 @@ HTML = r"""<!DOCTYPE html>
         </div>
       </div>
       <div class="card-ctrl" id="c-radar"></div>
-      <div class="card-body"><svg class="svg-third" id="svg-radar" viewBox="0 0 640 320"></svg></div>
+      <div class="card-body"><svg class="svg-half" id="svg-radar" viewBox="0 0 640 320"></svg></div>
       <div class="card-foot"><span>三阶段平滑膨胀变形 · 顶点脉冲与悬停指标明细</span></div>
     </section>
 
-    <section class="card span-4" id="card-sunburst">
+    <section class="card span-6" id="card-sunburst">
       <div class="card-head">
         <div>
           <div class="card-kicker"><span class="card-num">11</span>多层层级下钻 · Zoomable Sunburst</div>
@@ -624,11 +619,11 @@ HTML = r"""<!DOCTYPE html>
         </div>
       </div>
       <div class="card-ctrl" id="c-sunburst"></div>
-      <div class="card-body"><svg class="svg-third" id="svg-sunburst" viewBox="0 0 640 320"></svg></div>
+      <div class="card-body"><svg class="svg-half" id="svg-sunburst" viewBox="0 0 640 320"></svg></div>
       <div class="card-foot"><span>Personal / Enterprise → 8 大仓库 → PR / Commit 径向展开</span></div>
     </section>
 
-    <section class="card span-4" id="card-heatmap">
+    <section class="card span-6" id="card-heatmap">
       <div class="card-head">
         <div>
           <div class="card-kicker"><span class="card-num">12</span>时间强度波浪 · Calendar Heatmap</div>
@@ -640,12 +635,12 @@ HTML = r"""<!DOCTYPE html>
         </div>
       </div>
       <div class="card-ctrl" id="c-heatmap"></div>
-      <div class="card-body"><svg class="svg-third" id="svg-heatmap" viewBox="0 0 640 320"></svg></div>
+      <div class="card-body"><svg class="svg-half" id="svg-heatmap" viewBox="0 0 640 320"></svg></div>
       <div class="card-foot"><span>支持 Token / PR / Commit 三维热力切换 · 悬停查看当日明细</span></div>
     </section>
 
     <!-- Row 7 (3-up): 13 Animated Funnel + 14 Chord Diagram + 15 Animated Beeswarm -->
-    <section class="card span-4" id="card-funnel">
+    <section class="card span-6" id="card-funnel">
       <div class="card-head">
         <div>
           <div class="card-kicker"><span class="card-num">13</span>转化漏斗灌注 · Animated Funnel</div>
@@ -657,11 +652,11 @@ HTML = r"""<!DOCTYPE html>
         </div>
       </div>
       <div class="card-ctrl" id="c-funnel"></div>
-      <div class="card-body"><svg class="svg-third" id="svg-funnel" viewBox="0 0 640 320"></svg></div>
+      <div class="card-body"><svg class="svg-half" id="svg-funnel" viewBox="0 0 640 320"></svg></div>
       <div class="card-foot"><span>梯形转化层逐级从上向下灌注展开 · 实时标注步进转化率</span></div>
     </section>
 
-    <section class="card span-4" id="card-chord">
+    <section class="card span-6" id="card-chord">
       <div class="card-head">
         <div>
           <div class="card-kicker"><span class="card-num">14</span>环形协作关联 · Chord Diagram</div>
@@ -673,11 +668,11 @@ HTML = r"""<!DOCTYPE html>
         </div>
       </div>
       <div class="card-ctrl" id="c-chord"></div>
-      <div class="card-body"><svg class="svg-third" id="svg-chord" viewBox="0 0 640 320"></svg></div>
+      <div class="card-body"><svg class="svg-half" id="svg-chord" viewBox="0 0 640 320"></svg></div>
       <div class="card-foot"><span>环形节点按序点亮 → 贝塞尔弦带次第连结并伴随脉冲粒子</span></div>
     </section>
 
-    <section class="card span-4" id="card-beeswarm">
+    <section class="card span-6" id="card-beeswarm">
       <div class="card-head">
         <div>
           <div class="card-kicker"><span class="card-num">15</span>物理排斥蜂群 · Animated Beeswarm</div>
@@ -689,7 +684,7 @@ HTML = r"""<!DOCTYPE html>
         </div>
       </div>
       <div class="card-ctrl" id="c-beeswarm"></div>
-      <div class="card-body"><svg class="svg-third" id="svg-beeswarm" viewBox="0 0 640 320"></svg></div>
+      <div class="card-body"><svg class="svg-half" id="svg-beeswarm" viewBox="0 0 640 320"></svg></div>
       <div class="card-foot"><span>180 颗模型日样本经碰撞排斥自动成簇 · 切换分组平滑飞散重组</span></div>
     </section>
 
