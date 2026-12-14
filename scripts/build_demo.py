@@ -1,0 +1,1451 @@
+#!/usr/bin/env python3
+"""Build Expanded 8-Chart Animated Bento Dashboard Template with Biased Mock Data."""
+import json
+import math
+from pathlib import Path
+
+WORKDIR = Path(__file__).resolve().parents[1]
+OUT_PATH = WORKDIR / "templates" / "bento-8-charts.html"
+
+# Deterministic biased mock data (30 days: 2026-11-15 -> 2026-12-14)
+MODELS = [
+    "Gemini 4 Neon",
+    "GPT-6.2 Sol",
+    "Claude 4.5 Opus",
+    "DeepSeek R2",
+    "Qwen 3 Coder",
+    "Llama 4 405B",
+]
+
+daily = []
+for i in range(30):
+    day = f"2026-11-{15+i:02d}" if i < 16 else f"2026-12-{i-15:02d}"
+    # Weekday/weekend rhythm + wave bias
+    weekend = 0.42 if (i % 7 in (5, 6)) else 1.0
+    wave = 1.0 + 0.22 * math.sin(i * 0.45)
+
+    # Intentional multi-phase overtake bias across models:
+    # Phase 1 (0..9): GPT-6.2 Sol leads strongly
+    # Phase 2 (10..19): Gemini 4 Neon surges 2.6x and overtakes #1
+    # Phase 3 (20..29): Claude 4.5 Opus accelerates sharply to challenge #2
+    m_gpt = int((1.55e9 if i < 11 else 0.58e9 if i < 20 else 0.42e9) * weekend * (0.9 + 0.25 * math.cos(i * 0.6)))
+    m_gem = int((0.28e9 if i < 8 else 1.75e9 if i < 21 else 1.48e9) * weekend * (0.95 + 0.28 * math.sin(i * 0.5)))
+    m_cla = int((0.18e9 if i < 13 else 0.82e9 if i < 21 else 1.88e9) * weekend * (0.92 + 0.22 * math.sin(i * 0.7)))
+    m_ds  = int((0.52e9 * (1 + 0.45 * math.sin(i * 0.35))) * weekend)
+    m_qw  = int((0.36e9 * (1 + 0.35 * math.cos(i * 0.4))) * weekend)
+    m_ll  = int((0.21e9 * (1 + 0.30 * math.sin(i * 0.8 + 1))) * weekend)
+
+    models_day = {
+        "Gemini 4 Neon": max(0, m_gem),
+        "GPT-6.2 Sol": max(0, m_gpt),
+        "Claude 4.5 Opus": max(0, m_cla),
+        "DeepSeek R2": max(0, m_ds),
+        "Qwen 3 Coder": max(0, m_qw),
+        "Llama 4 405B": max(0, m_ll),
+    }
+    tot = sum(models_day.values())
+    # Strong cache-hit bias (~88.6% average, drifting upward over the month)
+    cache_rate = 0.86 + 0.045 * (i / 29.0)
+    cache = int(tot * cache_rate)
+    new_tok = tot - cache
+
+    p_pr = max(4, int(round((38 + 26 * math.sin(i * 0.35) + (18 if i > 18 else 0)) * weekend)))
+    w_pr = max(0, int(round((12 + 7 * math.cos(i * 0.5)) * (0.1 if weekend < 1 else 1.0))))
+    p_c = int(round(p_pr * 2.15 * wave))
+    w_c = int(round(w_pr * 1.45))
+
+    daily.append({
+        "day": day,
+        "wPr": w_pr,
+        "pPr": p_pr,
+        "wC": w_c,
+        "pC": p_c,
+        "cache": cache,
+        "newTok": new_tok,
+        "models": models_day,
+    })
+
+# Pareto-biased mock repos (top 3 hold ~70% activity)
+repos = [
+    {"name": "core-agent-runtime",  "prs": 412, "commits": 980, "category": "personal"},
+    {"name": "motion-viz-studio",   "prs": 328, "commits": 645, "category": "personal"},
+    {"name": "safety-policy-guard", "prs": 196, "commits": 312, "category": "work"},
+    {"name": "miniapps-kit",        "prs": 164, "commits": 410, "category": "personal"},
+    {"name": "telemetry-pipeline",  "prs": 118, "commits": 225, "category": "work"},
+    {"name": "cache-router-rs",     "prs": 84,  "commits": 176, "category": "personal"},
+    {"name": "voice-eval-bench",    "prs": 56,  "commits": 112, "category": "personal"},
+    {"name": "edge-auth-sdk",       "prs": 42,  "commits": 88,  "category": "work"},
+]
+
+mock_data = {
+    "meta": "Mock 演示数据（含阶段反超 & 帕累托偏置）· 30 天",
+    "models": MODELS,
+    "daily": daily,
+    "repos": repos,
+}
+
+tot_tok = sum(d["cache"] + d["newTok"] for d in daily)
+tot_pr = sum(d["wPr"] + d["pPr"] for d in daily)
+tot_c = sum(d["wC"] + d["pC"] for d in daily)
+print(f"Mock summary: 30d PR={tot_pr}, Commit={tot_c}, Tokens={tot_tok/1e9:.2f}B")
+
+data_json = json.dumps(mock_data, ensure_ascii=False, separators=(",", ":"))
+
+HTML = r"""<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Activities · 8 种高级动态图表全景模板</title>
+<style>
+  :root {
+    --bg-0: #080d1a;
+    --bg-1: #0e1528;
+    --card: rgba(19, 28, 50, 0.74);
+    --card-border: rgba(148, 173, 224, 0.15);
+    --card-hi: rgba(255, 255, 255, 0.08);
+    --ink: #f1f5ff;
+    --ink-2: #9ba8c7;
+    --ink-3: #647396;
+    --track: rgba(148, 173, 224, 0.16);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background:
+      radial-gradient(1400px 680px at 12% -8%, rgba(76, 114, 214, 0.22), transparent 60%),
+      radial-gradient(1100px 600px at 88% 2%, rgba(155, 92, 224, 0.16), transparent 55%),
+      linear-gradient(180deg, var(--bg-0) 0%, var(--bg-1) 100%);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Hiragino Sans GB", "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Widened viewport (+30% over 1080px -> 1420px) */
+  .page {
+    max-width: 1420px;
+    margin: 0 auto;
+    padding: 18px 20px 36px;
+  }
+
+  /* Top Hero Header */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding: 14px 20px;
+    margin-bottom: 16px;
+    border-radius: 18px;
+    background: rgba(14, 21, 38, 0.8);
+    border: 1px solid var(--card-border);
+    box-shadow: 0 14px 40px rgba(2, 6, 20, 0.5), inset 0 1px 0 var(--card-hi);
+  }
+  .topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .dots { display: flex; gap: 7px; }
+  .dots span { width: 10px; height: 10px; border-radius: 50%; opacity: 0.85; }
+  .dots span:nth-child(1) { background: #ff5f57; }
+  .dots span:nth-child(2) { background: #febc2e; }
+  .dots span:nth-child(3) { background: #28c840; }
+  .brand-badge {
+    width: 28px; height: 28px; border-radius: 8px;
+    background: linear-gradient(135deg, #6c9bf2, #a774e8);
+    display: grid; place-items: center;
+    box-shadow: 0 3px 12px rgba(108, 155, 242, 0.45);
+  }
+  .brand-title { font-size: 16px; font-weight: 700; color: #fff; letter-spacing: -0.01em; }
+  .brand-sub { font-size: 11.5px; color: var(--ink-2); margin-top: 1px; }
+
+  .kpi-strip {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    flex-wrap: wrap;
+  }
+  .kpi {
+    text-align: right;
+  }
+  .kpi-v {
+    font-size: 19px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    background: linear-gradient(180deg, #fff 0%, #c8d8ff 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    line-height: 1.1;
+  }
+  .kpi-l {
+    font-size: 11px;
+    color: var(--ink-3);
+    margin-top: 2px;
+  }
+  .mock-pill {
+    font-size: 11px;
+    color: #c5d7ff;
+    background: rgba(108, 155, 242, 0.16);
+    border: 1px solid rgba(108, 155, 242, 0.36);
+    padding: 5px 12px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  /* Bento 12-Column Grid: mix of 1-per-row (span-12) and 2-per-row (span-6) */
+  .bento {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .span-12 { grid-column: span 12; }
+  .span-6  { grid-column: span 6; }
+
+  @media (max-width: 980px) {
+    .span-6 { grid-column: span 12; }
+    .page { padding: 12px; }
+  }
+
+  /* Chart Card */
+  .card {
+    background: var(--card);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--card-border);
+    border-radius: 18px;
+    box-shadow: 0 18px 46px rgba(2, 6, 20, 0.55), inset 0 1px 0 var(--card-hi);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .card-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding: 16px 20px 8px;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .card-kicker {
+    font-size: 11px;
+    color: var(--ink-2);
+    letter-spacing: 0.04em;
+    margin-bottom: 3px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .card-num {
+    font-size: 10px;
+    font-weight: 700;
+    color: #a9c7ff;
+    background: rgba(108, 155, 242, 0.18);
+    padding: 1px 6px;
+    border-radius: 5px;
+    font-variant-numeric: tabular-nums;
+  }
+  .card-title {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: #fff;
+    line-height: 1.15;
+  }
+  .card-metric-wrap { text-align: right; }
+  .card-metric {
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+    background: linear-gradient(180deg, #ffffff 0%, #c7d7ff 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    line-height: 1.1;
+  }
+  .card-sub {
+    font-size: 11.5px;
+    color: var(--ink-2);
+    margin-top: 3px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .card-ctrl {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 20px 10px;
+    flex-wrap: wrap;
+    min-height: 44px;
+  }
+  .play-btn {
+    appearance: none;
+    border: 1px solid rgba(180, 205, 255, 0.35);
+    background: linear-gradient(180deg, #eef3ff 0%, #cfdcf8 100%);
+    color: #0e172a;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 14px;
+    border-radius: 9px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    box-shadow: 0 3px 12px rgba(108, 155, 242, 0.28);
+    transition: transform 0.14s ease;
+    min-width: 78px;
+    justify-content: center;
+  }
+  .play-btn:hover { transform: translateY(-1px); }
+  .sec-btn {
+    appearance: none;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--ink);
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 6px 11px;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+  .sec-btn:hover { background: rgba(255, 255, 255, 0.1); }
+  .sec-btn.active {
+    background: rgba(108, 155, 242, 0.24);
+    border-color: rgba(108, 155, 242, 0.56);
+    color: #fff;
+  }
+  .ctrl-note { font-size: 11.5px; color: var(--ink-2); }
+
+  .scrubber-wrap {
+    flex: 1;
+    min-width: 170px;
+    padding: 4px 0 12px;
+  }
+  .scrubber {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--track);
+    outline: none;
+    cursor: pointer;
+  }
+  .scrubber::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #fff;
+    border: 3px solid #6c9bf2;
+    box-shadow: 0 0 0 3px rgba(108, 155, 242, 0.26);
+    cursor: pointer;
+  }
+  .scrubber-ticks {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    color: var(--ink-3);
+    margin-top: 5px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .card-body {
+    padding: 2px 16px 12px;
+    flex: 1;
+  }
+  .svg-full { width: 100%; height: 350px; display: block; overflow: visible; }
+  .svg-half { width: 100%; height: 320px; display: block; overflow: visible; }
+
+  .card-foot {
+    padding: 9px 20px 11px;
+    border-top: 1px solid rgba(255, 255, 255, 0.055);
+    background: rgba(8, 12, 24, 0.28);
+    font-size: 11px;
+    color: var(--ink-3);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .legend { display: flex; gap: 10px; flex-wrap: wrap; }
+  .leg-item { display: inline-flex; align-items: center; gap: 5px; color: var(--ink-2); font-size: 11px; }
+  .leg-dot { width: 9px; height: 9px; border-radius: 3px; }
+
+  .tooltip {
+    position: fixed;
+    pointer-events: none;
+    z-index: 90;
+    background: rgba(9, 14, 28, 0.95);
+    border: 1px solid rgba(148, 173, 224, 0.3);
+    border-radius: 10px;
+    padding: 8px 11px;
+    font-size: 12px;
+    color: var(--ink);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(12px);
+    opacity: 0;
+    transform: translateY(4px);
+    transition: opacity 0.12s ease, transform 0.12s ease;
+    font-variant-numeric: tabular-nums;
+  }
+  .tooltip.show { opacity: 1; transform: translateY(0); }
+  .tooltip .t-title { font-weight: 700; color: #fff; margin-bottom: 4px; display: flex; align-items: center; gap: 6px; }
+  .tooltip .t-dot { width: 8px; height: 8px; border-radius: 3px; }
+  .tooltip .t-row { display: flex; justify-content: space-between; gap: 14px; color: var(--ink-2); line-height: 1.5; }
+  .tooltip .t-row b { color: #fff; }
+</style>
+</head>
+<body>
+<div class="page">
+  <!-- Top Overview Bar -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="dots"><span></span><span></span><span></span></div>
+      <div class="brand-badge">
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none">
+          <rect x="1.5" y="9" width="3" height="5.5" rx="1" fill="#fff"/>
+          <rect x="6.5" y="5" width="3" height="9.5" rx="1" fill="#fff"/>
+          <rect x="11.5" y="1.5" width="3" height="13" rx="1" fill="#fff"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">Activities · 8 种高级动态图表全景模板</div>
+        <div class="brand-sub">同一份偏置 Mock 数据 · 单页全展开 · 1 栏 / 2 栏混排 · 60fps 矢量渲染</div>
+      </div>
+    </div>
+    <div class="kpi-strip">
+      <div class="kpi"><div class="kpi-v" id="topTok">—</div><div class="kpi-l">30 天总 Token</div></div>
+      <div class="kpi"><div class="kpi-v" id="topPr">—</div><div class="kpi-l">30 天总 PR</div></div>
+      <div class="kpi"><div class="kpi-v" id="topCom">—</div><div class="kpi-l">30 天总 Commit</div></div>
+      <div class="mock-pill">Mock 偏置演示数据</div>
+    </div>
+  </header>
+
+  <!-- Expanded 8-Chart Bento Grid -->
+  <main class="bento">
+    <!-- Row 1 (Full): 01 Bar Chart Race -->
+    <section class="card span-12" id="card-race">
+      <div class="card-head">
+        <div>
+          <div class="card-kicker"><span class="card-num">01</span>模型算力轨迹 · Bar Chart Race</div>
+          <h2 class="card-title">模型 Token 竞速排行榜</h2>
+        </div>
+        <div class="card-metric-wrap">
+          <div class="card-metric" id="m-race">—</div>
+          <div class="card-sub" id="s-race">截至 11-15 · 累计 Token</div>
+        </div>
+      </div>
+      <div class="card-ctrl" id="c-race"></div>
+      <div class="card-body"><svg class="svg-full" id="svg-race" viewBox="0 0 1240 350"></svg></div>
+      <div class="card-foot"><span>GPT-6.2 早期领跑 → Gemini 4 中期反超 → Claude 4.5 末段冲刺</span><div class="legend" id="l-race"></div></div>
+    </section>
+
+    <!-- Row 2 (Half + Half): 02 Treemap + 03 Chart Morph -->
+    <section class="card span-6" id="card-treemap">
+      <div class="card-head">
+        <div>
+          <div class="card-kicker"><span class="card-num">02</span>实时面积演化与下钻 · Treemap</div>
+          <h2 class="card-title" id="t-treemap">动态矩形树图</h2>
+        </div>
+        <div class="card-metric-wrap">
+          <div class="card-metric" id="m-treemap">—</div>
+          <div class="card-sub" id="s-treemap">模型面积实时演化</div>
+        </div>
+      </div>
+      <div class="card-ctrl" id="c-treemap"></div>
+      <div class="card-body"><svg class="svg-half" id="svg-treemap" viewBox="0 0 640 320"></svg></div>
+      <div class="card-foot"><span>支持模型时间轴演化 & 8 大仓库点击下钻</span></div>
+    </section>
+
+    <section class="card span-6" id="card-morph">
+      <div class="card-head">
+        <div>
+          <div class="card-kicker"><span class="card-num">03</span>无缝几何过渡 · Chart Morph</div>
+          <h2 class="card-title">环形图 ↔ 柱状图变形</h2>
+        </div>
+        <div class="card-metric-wrap">
+          <div class="card-metric" id="m-morph">—</div>
+          <div class="card-sub">30 天模型占比 · 1.65s 柔和插值</div>
+        </div>
+      </div>
+      <div class="card-ctrl" id="c-morph"></div>
+      <div class="card-body"><svg class="svg-half" id="svg-morph" viewBox="0 0 640 320"></svg></div>
+      <div class="card-foot"><span>默认开启自动循环变形 · 同一组 SVG 顶点极坐标↔直角坐标插值</span></div>
+    </section>
+
+    <!-- Row 3 (Full): 05 Sankey Diagram -->
+    <section class="card span-12" id="card-sankey">
+      <div class="card-head">
+        <div>
+          <div class="card-kicker"><span class="card-num">05</span>算力分流接力流向 · Sankey Diagram</div>
+          <h2 class="card-title">Token 消耗动态桑基图</h2>
+        </div>
+        <div class="card-metric-wrap">
+          <div class="card-metric" id="m-sankey">—</div>
+          <div class="card-sub" id="s-sankey">左→中→右分阶段接力流淌</div>
+        </div>
+      </div>
+      <div class="card-ctrl" id="c-sankey"></div>
+      <div class="card-body"><svg class="svg-full" id="svg-sankey" viewBox="0 0 1240 350"></svg></div>
+      <div class="card-foot"><span>源节点 → 第一级流带 → 中列节点 → 第二级流带 → 目标节点 · 完成后保留发光粒子流动</span><div class="legend" id="l-sankey"></div></div>
+    </section>
+
+    <!-- Row 4 (Half + Half): 06 Animated Bubble + 07 Streamgraph -->
+    <section class="card span-6" id="card-bubble">
+      <div class="card-head">
+        <div>
+          <div class="card-kicker"><span class="card-num">06</span>三维动态轨迹 · Animated Bubble Chart</div>
+          <h2 class="card-title">模型使用强度动态气泡图</h2>
+        </div>
+        <div class="card-metric-wrap">
+          <div class="card-metric" id="m-bubble">—</div>
+          <div class="card-sub" id="s-bubble">X 活跃天 × Y 日均强度 × 面积总量</div>
+        </div>
+      </div>
+      <div class="card-ctrl" id="c-bubble"></div>
+      <div class="card-body"><svg class="svg-half" id="svg-bubble" viewBox="0 0 640 320"></svg></div>
+      <div class="card-foot"><span>高亮加粗轨迹尾迹 · 3.0 天/秒明快推进</span></div>
+    </section>
+
+    <section class="card span-6" id="card-stream">
+      <div class="card-head">
+        <div>
+          <div class="card-kicker"><span class="card-num">07</span>多模型潮汐波动 · Streamgraph</div>
+          <h2 class="card-title">模型算力流动流图</h2>
+        </div>
+        <div class="card-metric-wrap">
+          <div class="card-metric" id="m-stream">—</div>
+          <div class="card-sub" id="s-stream">亚像素丝滑展开 · 滑过逐日扫描</div>
+        </div>
+      </div>
+      <div class="card-ctrl" id="c-stream"></div>
+      <div class="card-body"><svg class="svg-half" id="svg-stream" viewBox="0 0 640 320"></svg></div>
+      <div class="card-foot"><span>Silhouette 居中基线 · 连续浮点插值扫描线</span></div>
+    </section>
+
+    <!-- Row 5 (Half + Half): 04 Unit Chart + 08 Waterfall Chart -->
+    <section class="card span-6" id="card-unit">
+      <div class="card-head">
+        <div>
+          <div class="card-kicker"><span class="card-num">04</span>颗粒度数量对比 · Unit Chart</div>
+          <h2 class="card-title">PR 产出单位矩阵图</h2>
+        </div>
+        <div class="card-metric-wrap">
+          <div class="card-metric" id="m-unit">—</div>
+          <div class="card-sub" id="s-unit">每格 = 5 PR · 弹簧飞入与阵型重排</div>
+        </div>
+      </div>
+      <div class="card-ctrl" id="c-unit"></div>
+      <div class="card-body"><svg class="svg-half" id="svg-unit" viewBox="0 0 640 320"></svg></div>
+      <div class="card-foot"><span>支持按仓库 / Personal-Enterprise / 波浪矩阵实时重排</span></div>
+    </section>
+
+    <section class="card span-6" id="card-waterfall">
+      <div class="card-head">
+        <div>
+          <div class="card-kicker"><span class="card-num">08</span>结构拆解与结余 · Waterfall Chart</div>
+          <h2 class="card-title">30 天 Token 构成瀑布图</h2>
+        </div>
+        <div class="card-metric-wrap">
+          <div class="card-metric" id="m-waterfall">—</div>
+          <div class="card-sub" id="s-waterfall">非缓存净新增结余</div>
+        </div>
+      </div>
+      <div class="card-ctrl" id="c-waterfall"></div>
+      <div class="card-body"><svg class="svg-half" id="svg-waterfall" viewBox="0 0 640 320"></svg></div>
+      <div class="card-foot"><span>从总算力池出发，逐级阶梯从容展开各模型扣减与净新增</span></div>
+    </section>
+  </main>
+</div>
+
+<div class="tooltip" id="tooltip"></div>
+
+<script>
+const RAW = __DATA_JSON__;
+const SVG_NS = 'http://www.w3.org/2000/svg';
+const PALETTE = [
+  { id: 'c0', from: '#e89352', to: '#a5562a', solid: '#e58d4e', icon: '⚡' },
+  { id: 'c1', from: '#72a3ff', to: '#3660ba', solid: '#6c9bf2', icon: '◈' },
+  { id: 'c2', from: '#ae7bf0', to: '#6a3cb0', solid: '#a774e8', icon: '✦' },
+  { id: 'c3', from: '#e56189', to: '#9a3153', solid: '#e05c83', icon: '▲' },
+  { id: 'c4', from: '#cf7d69', to: '#874638', solid: '#c97763', icon: '●' },
+  { id: 'c5', from: '#6ba0b2', to: '#3b6474', solid: '#668f9e', icon: '◆' },
+  { id: 'c6', from: '#9587a3', to: '#5a4e68', solid: '#8d8099', icon: '■' },
+  { id: 'c7', from: '#7d83eb', to: '#484da6', solid: '#777de3', icon: '★' }
+];
+
+const MODELS = RAW.models;
+const MCOLOR = {};
+MODELS.forEach((m, i) => MCOLOR[m] = PALETTE[i % PALETTE.length]);
+const DAILY = RAW.daily;
+const N = DAILY.length;
+
+const CUM = [];
+{
+  const acc = {};
+  MODELS.forEach(m => acc[m] = 0);
+  DAILY.forEach(d => {
+    const snap = {};
+    let tot = 0;
+    MODELS.forEach(m => { acc[m] += (d.models[m] || 0); snap[m] = acc[m]; tot += acc[m]; });
+    CUM.push({ day: d.day, models: snap, total: tot });
+  });
+}
+
+const TOT_TOK = DAILY.reduce((s, d) => s + d.cache + d.newTok, 0);
+const TOT_CACHE = DAILY.reduce((s, d) => s + d.cache, 0);
+const TOT_NEW = DAILY.reduce((s, d) => s + d.newTok, 0);
+const TOT_PR = DAILY.reduce((s, d) => s + d.wPr + d.pPr, 0);
+const TOT_COM = DAILY.reduce((s, d) => s + d.wC + d.pC, 0);
+
+function fmtTok(n) {
+  const a = Math.abs(n), s = n < 0 ? '-' : '';
+  if (a >= 1e9) return s + (a / 1e9).toFixed(2) + 'B';
+  if (a >= 1e6) return s + (a / 1e6).toFixed(1) + 'M';
+  if (a >= 1e3) return s + (a / 1e3).toFixed(1) + 'K';
+  return s + Math.round(a);
+}
+function fmtInt(n) { return Math.round(n).toLocaleString('en-US'); }
+function shortDay(d) { return d.slice(5); }
+
+document.getElementById('topTok').textContent = fmtTok(TOT_TOK);
+document.getElementById('topPr').textContent = fmtInt(TOT_PR);
+document.getElementById('topCom').textContent = fmtInt(TOT_COM);
+
+function el(tag, attrs = {}, parent = null) {
+  const node = document.createElementNS(SVG_NS, tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+  if (parent) parent.appendChild(node);
+  return node;
+}
+
+function addDefs(svg, prefix) {
+  const defs = el('defs', {}, svg);
+  PALETTE.forEach(p => {
+    const lg = el('linearGradient', { id: `${prefix}-g-${p.id}`, x1: '0%', y1: '0%', x2: '100%', y2: '0%' }, defs);
+    el('stop', { offset: '0%', 'stop-color': p.from }, lg);
+    el('stop', { offset: '100%', 'stop-color': p.to }, lg);
+    const vg = el('linearGradient', { id: `${prefix}-vg-${p.id}`, x1: '0%', y1: '0%', x2: '0%', y2: '100%' }, defs);
+    el('stop', { offset: '0%', 'stop-color': p.from }, vg);
+    el('stop', { offset: '100%', 'stop-color': p.to }, vg);
+    const dg = el('linearGradient', { id: `${prefix}-dg-${p.id}`, x1: '0%', y1: '0%', x2: '100%', y2: '100%' }, defs);
+    el('stop', { offset: '0%', 'stop-color': p.from, 'stop-opacity': '0.96' }, dg);
+    el('stop', { offset: '100%', 'stop-color': p.to, 'stop-opacity': '0.84' }, dg);
+  });
+  const flt = el('filter', { id: `${prefix}-glow`, x: '-12%', y: '-22%', width: '124%', height: '144%' }, defs);
+  el('feDropShadow', { dx: '0', dy: '4', stdDeviation: '4.5', 'flood-color': '#020614', 'flood-opacity': '0.45' }, flt);
+  return defs;
+}
+
+const tooltip = document.getElementById('tooltip');
+function showTip(evt, title, color, rows) {
+  tooltip.innerHTML = `<div class="t-title"><span class="t-dot" style="background:${color}"></span>${title}</div>` +
+    rows.map(([k, v]) => `<div class="t-row"><span>${k}</span><b>${v}</b></div>`).join('');
+  tooltip.classList.add('show');
+  let x = evt.clientX + 14, y = evt.clientY - 12;
+  const r = tooltip.getBoundingClientRect();
+  if (x + r.width > window.innerWidth - 10) x = evt.clientX - r.width - 14;
+  if (y + r.height > window.innerHeight - 10) y = window.innerHeight - r.height - 10;
+  tooltip.style.left = Math.max(8, x) + 'px';
+  tooltip.style.top = Math.max(8, y) + 'px';
+}
+function hideTip() { tooltip.classList.remove('show'); }
+
+function squarify(items, x, y, w, h) {
+  const valid = items.filter(d => d.value > 0);
+  const total = valid.reduce((s, d) => s + d.value, 0);
+  if (total <= 0 || !valid.length) return [];
+  const sorted = [...valid].sort((a, b) => b.value - a.value);
+  const rects = [];
+  let rx = x, ry = y, rw = w, rh = h, rem = total, i = 0;
+  while (i < sorted.length) {
+    const horiz = rw >= rh, side = horiz ? rh : rw;
+    let row = [], rowSum = 0, bestWorst = Infinity;
+    while (i < sorted.length) {
+      const cand = sorted[i], nextSum = rowSum + cand.value;
+      const stripLen = (nextSum / rem) * (horiz ? rw : rh);
+      let worst = 0;
+      for (const r of [...row, cand]) {
+        const len = (r.value / nextSum) * side;
+        const asp = Math.max(stripLen / Math.max(len, 0.001), len / Math.max(stripLen, 0.001));
+        if (asp > worst) worst = asp;
+      }
+      if (row.length > 0 && worst > bestWorst) break;
+      bestWorst = worst; row.push(cand); rowSum = nextSum; i++;
+    }
+    const strip = (rowSum / rem) * (horiz ? rw : rh);
+    let off = 0;
+    for (const r of row) {
+      const len = (r.value / rowSum) * side;
+      rects.push(horiz ? { ...r, x: rx, y: ry + off, w: strip, h: len } : { ...r, x: rx + off, y: ry, w: len, h: strip });
+      off += len;
+    }
+    if (horiz) { rx += strip; rw -= strip; } else { ry += strip; rh -= strip; }
+    rem -= rowSum;
+  }
+  return rects;
+}
+
+// Viewport trigger helper so every card plays freshly when scrolled into view
+function onVisible(cardId, initFn) {
+  let started = false;
+  const target = document.getElementById(cardId);
+  const io = new IntersectionObserver(entries => {
+    if (!started && entries.some(e => e.isIntersecting)) {
+      started = true;
+      io.disconnect();
+      initFn();
+    }
+  }, { threshold: 0.16 });
+  io.observe(target);
+}
+
+// ============================================================================
+// 01. BAR CHART RACE (Full Width 1240x350)
+// ============================================================================
+function initRace() {
+  const svg = document.getElementById('svg-race');
+  const ctrl = document.getElementById('c-race');
+  const mEl = document.getElementById('m-race');
+  const sEl = document.getElementById('s-race');
+  document.getElementById('l-race').innerHTML = MODELS.map(m => `<span class="leg-item"><span class="leg-dot" style="background:${MCOLOR[m].solid}"></span>${m}</span>`).join('');
+
+  let t = 0, playing = true, lastTs = 0;
+  ctrl.innerHTML = `
+    <button class="play-btn" id="b-race">❚❚ 暂停</button>
+    <div class="scrubber-wrap">
+      <input type="range" class="scrubber" id="sl-race" min="0" max="${N-1}" step="0.02" value="0" />
+      <div class="scrubber-ticks">
+        <span>${shortDay(DAILY[0].day)}</span><span>${shortDay(DAILY[7].day)}</span><span>${shortDay(DAILY[14].day)}</span><span>${shortDay(DAILY[21].day)}</span><span>${shortDay(DAILY[N-1].day)}</span>
+      </div>
+    </div>
+  `;
+  const btn = document.getElementById('b-race'), sl = document.getElementById('sl-race');
+  btn.onclick = () => {
+    if (!playing && t >= N - 1 - 0.01) t = 0;
+    playing = !playing;
+    btn.textContent = playing ? '❚❚ 暂停' : '▶ 运行';
+    if (playing) lastTs = performance.now();
+  };
+  sl.oninput = () => { t = parseFloat(sl.value); playing = false; btn.textContent = '▶ 运行'; draw(t, true); };
+
+  addDefs(svg, 'r1');
+  const axisG = el('g', {}, svg), rowsG = el('g', {}, svg);
+  const barX = 240, barMaxW = 860, rowTop = 18, rowGap = 50, barH = 29;
+  const rows = {};
+
+  MODELS.forEach((m, idx) => {
+    const col = MCOLOR[m];
+    const g = el('g', { style: 'cursor:pointer' }, rowsG);
+    el('rect', { x: 10, y: -5, width: 1220, height: barH + 10, rx: 9, fill: 'rgba(255,255,255,0.024)' }, g);
+    const rk = el('text', { x: 22, y: 19, fill: '#94a3c7', 'font-size': 13, 'font-weight': 700, 'font-variant-numeric': 'tabular-nums' }, g);
+    el('rect', { x: 48, y: 2, width: 24, height: 24, rx: 6, fill: col.solid, 'fill-opacity': 0.22, stroke: col.from, 'stroke-opacity': 0.45 }, g);
+    el('text', { x: 60, y: 18, fill: col.from, 'font-size': 12, 'text-anchor': 'middle' }, g).textContent = col.icon;
+    el('text', { x: 82, y: 19, fill: '#eef3ff', 'font-size': 13.5, 'font-weight': 600 }, g).textContent = m;
+    el('rect', { x: barX, y: 0, width: barMaxW, height: barH, rx: 7, fill: 'rgba(255,255,255,0.03)' }, g);
+    const bar = el('rect', { x: barX, y: 0, width: 4, height: barH, rx: 7, fill: `url(#r1-g-${col.id})`, filter: 'url(#r1-glow)' }, g);
+    const sh = el('rect', { x: barX + 1, y: 1, width: 2, height: 2, rx: 1, fill: 'rgba(255,255,255,0.34)' }, g);
+    const vt = el('text', { x: 1218, y: 19, fill: '#f3f7ff', 'font-size': 14, 'font-weight': 700, 'text-anchor': 'end', 'font-variant-numeric': 'tabular-nums' }, g);
+    g.addEventListener('mousemove', e => showTip(e, m, col.solid, [['当前累计', fmtTok(rows[m].val)], ['当前排名', '#' + (rows[m].rank + 1)]]));
+    g.addEventListener('mouseleave', hideTip);
+    rows[m] = { g, rk, bar, sh, vt, y: rowTop + idx * rowGap, val: 0, rank: idx };
+  });
+
+  function draw(tf, snap) {
+    const i0 = Math.min(N - 1, Math.floor(tf)), i1 = Math.min(N - 1, i0 + 1), f = tf - i0;
+    const d0 = CUM[i0], d1 = CUM[i1];
+    const items = MODELS.map(m => ({ name: m, val: d0.models[m] + (d1.models[m] - d0.models[m]) * f })).sort((a, b) => b.val - a.val);
+    const tot = d0.total + (d1.total - d0.total) * f;
+    const maxV = Math.max(items[0].val, 1e9);
+    mEl.textContent = fmtTok(tot);
+    sEl.textContent = `截至 ${shortDay(d0.day)} · 累计 Token`;
+
+    axisG.innerHTML = '';
+    const step = maxV > 16e9 ? 5e9 : maxV > 8e9 ? 2e9 : 1e9;
+    for (let v = 0; v <= maxV * 1.02; v += step) {
+      const x = barX + (v / maxV) * barMaxW;
+      if (x > barX + barMaxW + 8) break;
+      el('line', { x1: x, y1: rowTop - 6, x2: x, y2: rowTop + 6 * rowGap - 10, stroke: 'rgba(148,173,224,0.10)', 'stroke-dasharray': v === 0 ? '' : '3 4' }, axisG);
+      el('text', { x, y: 340, fill: '#7080a4', 'font-size': 11, 'text-anchor': 'middle' }, axisG).textContent = v === 0 ? '0' : fmtTok(v);
+    }
+    items.forEach((it, rk) => {
+      const s = rows[it.name], ty = rowTop + rk * rowGap;
+      s.y = snap ? ty : s.y + (ty - s.y) * 0.2;
+      s.val = it.val; s.rank = rk;
+      const w = Math.max(6, (it.val / maxV) * barMaxW);
+      s.g.setAttribute('transform', `translate(0,${s.y.toFixed(2)})`);
+      s.rk.textContent = String(rk + 1).padStart(2, '0');
+      s.bar.setAttribute('width', w.toFixed(1));
+      s.sh.setAttribute('width', Math.max(0, w - 2).toFixed(1));
+      s.vt.textContent = fmtTok(it.val);
+    });
+  }
+
+  function loop(ts) {
+    if (!lastTs) lastTs = ts;
+    const dt = Math.min(0.05, (ts - lastTs) / 1000); lastTs = ts;
+    if (playing) {
+      t += dt * 2.7;
+      if (t >= N - 1) { t = N - 1; playing = false; btn.textContent = '▶ 运行'; }
+      sl.value = t.toFixed(2);
+    }
+    draw(t, false);
+    requestAnimationFrame(loop);
+  }
+  draw(0, true);
+  requestAnimationFrame(loop);
+}
+
+// ============================================================================
+// 02. TREEMAP (Half Width 640x320)
+// ============================================================================
+function initTreemap() {
+  const svg = document.getElementById('svg-treemap');
+  const ctrl = document.getElementById('c-treemap');
+  const mEl = document.getElementById('m-treemap');
+  const sEl = document.getElementById('s-treemap');
+  const tEl = document.getElementById('t-treemap');
+
+  let mode = 'models', drill = null, t = 0, playing = true, lastTs = 0;
+  const repoTiles = RAW.repos.map((r, i) => ({
+    name: r.name, value: r.prs + r.commits, prs: r.prs, commits: r.commits, color: PALETTE[i % PALETTE.length],
+    children: [
+      { name: 'PR 合并', value: r.prs, color: PALETTE[1] },
+      { name: 'Commit 提交', value: r.commits, color: PALETTE[0] }
+    ]
+  }));
+  const nodes = {};
+
+  function buildCtrl() {
+    if (mode === 'models') {
+      ctrl.innerHTML = `
+        <button class="play-btn" id="tm-play">${playing ? '❚❚ 暂停' : '▶ 播放'}</button>
+        <button class="sec-btn active" id="tm-m">模型演化</button>
+        <button class="sec-btn" id="tm-r">8 仓库下钻</button>
+        <div class="scrubber-wrap"><input type="range" class="scrubber" id="tm-sl" min="0" max="${N-1}" step="0.02" value="${t.toFixed(2)}" /></div>
+      `;
+      const b = document.getElementById('tm-play'), sl = document.getElementById('tm-sl');
+      b.onclick = () => { if (!playing && t >= N - 1 - 0.01) t = 0; playing = !playing; b.textContent = playing ? '❚❚ 暂停' : '▶ 播放'; if (playing) lastTs = performance.now(); };
+      sl.oninput = () => { t = parseFloat(sl.value); playing = false; b.textContent = '▶ 播放'; };
+    } else {
+      ctrl.innerHTML = `
+        <button class="sec-btn" id="tm-m">模型演化</button>
+        <button class="sec-btn active" id="tm-r">8 仓库下钻</button>
+        <button class="sec-btn" id="tm-root" style="margin-left:auto">${drill ? '‹ 返回全部 8 仓库' : '点击色块下钻'}</button>
+      `;
+      document.getElementById('tm-root').onclick = () => { drill = null; buildCtrl(); drawRepos(); };
+    }
+    document.getElementById('tm-m').onclick = () => { mode = 'models'; drill = null; t = 0; playing = true; lastTs = performance.now(); setupModels(); };
+    document.getElementById('tm-r').onclick = () => { mode = 'repos'; drill = null; playing = false; buildCtrl(); drawRepos(); };
+  }
+
+  function setupModels() {
+    buildCtrl();
+    tEl.textContent = '模型算力实时矩形树图';
+    svg.innerHTML = '';
+    addDefs(svg, 'tm');
+    Object.keys(nodes).forEach(k => delete nodes[k]);
+    MODELS.forEach(m => {
+      const col = MCOLOR[m];
+      const g = el('g', { style: 'cursor:pointer' }, svg);
+      const rect = el('rect', { x: 320, y: 160, width: 0, height: 0, rx: 10, fill: `url(#tm-dg-${col.id})`, stroke: 'rgba(255,255,255,0.24)', filter: 'url(#tm-glow)' }, g);
+      const tn = el('text', { fill: '#fff', 'font-weight': 700, 'pointer-events': 'none' }, g);
+      const tv = el('text', { fill: 'rgba(255,255,255,0.9)', 'font-weight': 700, 'font-variant-numeric': 'tabular-nums', 'pointer-events': 'none' }, g);
+      g.addEventListener('mousemove', e => showTip(e, m, col.solid, [['截至当日', fmtTok(nodes[m].val)], ['占比', nodes[m].pct]]));
+      g.addEventListener('mouseleave', hideTip);
+      nodes[m] = { g, rect, tn, tv, x: 320, y: 160, w: 0, h: 0, val: 0, pct: '0%' };
+    });
+  }
+
+  function drawRepos() {
+    tEl.textContent = drill ? `仓库拆解 · ${drill.name}` : '8 大仓库产出矩形树图';
+    const items = drill ? drill.children : repoTiles;
+    const tot = items.reduce((s, d) => s + d.value, 0);
+    mEl.textContent = fmtInt(tot);
+    sEl.textContent = drill ? `${drill.name} · PR/Commit` : '8 仓库 PR + Commit';
+    svg.innerHTML = '';
+    addDefs(svg, 'tm');
+    const rects = squarify(items, 4, 4, 632, 312);
+    rects.forEach((r, idx) => {
+      const g = el('g', { style: `cursor:${!drill ? 'pointer' : 'default'}` }, svg);
+      const rx = r.x + 3, ry = r.y + 3, rw = Math.max(4, r.w - 6), rh = Math.max(4, r.h - 6);
+      el('rect', { x: rx, y: ry, width: rw, height: rh, rx: 10, fill: `url(#tm-dg-${r.color.id})`, stroke: 'rgba(255,255,255,0.24)', filter: 'url(#tm-glow)' }, g);
+      const pct = ((r.value / tot) * 100).toFixed(1) + '%';
+      if (rw > 86 && rh > 46) {
+        el('text', { x: rx + 10, y: ry + 22, fill: '#fff', 'font-size': rw > 180 ? 14 : 11.5, 'font-weight': 700, 'pointer-events': 'none' }, g).textContent = r.name;
+        el('text', { x: rx + 10, y: ry + 42, fill: 'rgba(255,255,255,0.9)', 'font-size': 13, 'font-weight': 700, 'pointer-events': 'none' }, g).textContent = `${fmtInt(r.value)} (${pct})`;
+      }
+      g.addEventListener('mousemove', e => showTip(e, r.name, r.color.solid, [['活动量', fmtInt(r.value)], ['占比', pct]]));
+      g.addEventListener('mouseleave', hideTip);
+      if (!drill) g.addEventListener('click', () => { drill = r; buildCtrl(); drawRepos(); });
+    });
+  }
+
+  setupModels();
+  function loop(ts) {
+    if (mode === 'models') {
+      if (!lastTs) lastTs = ts;
+      const dt = Math.min(0.05, (ts - lastTs) / 1000); lastTs = ts;
+      if (playing) {
+        t += dt * 2.3;
+        if (t >= N - 1) { t = N - 1; playing = false; const b = document.getElementById('tm-play'); if (b) b.textContent = '▶ 播放'; }
+        const sl = document.getElementById('tm-sl'); if (sl) sl.value = t.toFixed(2);
+      }
+      const i0 = Math.min(N - 1, Math.floor(t)), i1 = Math.min(N - 1, i0 + 1), f = t - i0;
+      const d0 = CUM[i0], d1 = CUM[i1];
+      const items = MODELS.map(m => ({ name: m, value: d0.models[m] + (d1.models[m] - d0.models[m]) * f, color: MCOLOR[m] }));
+      const tot = Math.max(1, items.reduce((s, d) => s + d.value, 0));
+      mEl.textContent = fmtTok(tot);
+      sEl.textContent = `截至 ${shortDay(d0.day)} · 面积实时演化`;
+      const map = {}; squarify(items, 4, 4, 632, 312).forEach(r => map[r.name] = r);
+      MODELS.forEach(m => {
+        const s = nodes[m], tg = map[m];
+        const tx = tg ? tg.x + 3 : 636, ty = tg ? tg.y + 3 : 316, tw = tg ? Math.max(0, tg.w - 6) : 0, th = tg ? Math.max(0, tg.h - 6) : 0;
+        s.x += (tx - s.x) * 0.16; s.y += (ty - s.y) * 0.16; s.w += (tw - s.w) * 0.16; s.h += (th - s.h) * 0.16;
+        s.val = tg ? tg.value : 0; s.pct = ((s.val / tot) * 100).toFixed(1) + '%';
+        s.rect.setAttribute('x', s.x.toFixed(1)); s.rect.setAttribute('y', s.y.toFixed(1));
+        s.rect.setAttribute('width', s.w.toFixed(1)); s.rect.setAttribute('height', s.h.toFixed(1));
+        if (s.w > 90 && s.h > 48) {
+          s.tn.setAttribute('x', (s.x + 10).toFixed(1)); s.tn.setAttribute('y', (s.y + 22).toFixed(1)); s.tn.setAttribute('font-size', s.w > 180 ? 14 : 11.5); s.tn.textContent = m;
+          s.tv.setAttribute('x', (s.x + 10).toFixed(1)); s.tv.setAttribute('y', (s.y + 42).toFixed(1)); s.tv.setAttribute('font-size', 13); s.tv.textContent = `${fmtTok(s.val)} · ${s.pct}`;
+        } else { s.tn.textContent = ''; s.tv.textContent = ''; }
+      });
+    }
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+}
+
+// ============================================================================
+// 03. CHART MORPH (Half Width 640x320, Auto-Cycle ON, 1.65s)
+// ============================================================================
+function initMorph() {
+  const svg = document.getElementById('svg-morph');
+  const ctrl = document.getElementById('c-morph');
+  const mEl = document.getElementById('m-morph');
+
+  const items = MODELS.map(m => ({ name: m, value: CUM[N-1].models[m], color: MCOLOR[m] })).sort((a, b) => b.value - a.value);
+  const tot = items.reduce((s, d) => s + d.value, 0), maxV = items[0].value;
+  mEl.textContent = fmtTok(tot);
+
+  let fromMode = 0, toMode = 1, animStart = performance.now() + 900, autoCycle = true, cur = 0;
+  const MORPH_MS = 1650, HOLD_DONUT_MS = 2700, HOLD_BAR_MS = 3500;
+
+  ctrl.innerHTML = `<button class="play-btn" id="mp-auto">❚❚ 暂停变形</button><button class="sec-btn" id="mp-tog">⇄ 立即切换</button>`;
+  const autoB = document.getElementById('mp-auto'), togB = document.getElementById('mp-tog');
+  const trigger = () => { fromMode = cur; toMode = toMode === 0 ? 1 : 0; animStart = performance.now(); };
+  togB.onclick = () => { autoCycle = false; autoB.textContent = '▶ 自动变形'; trigger(); };
+  autoB.onclick = () => { autoCycle = !autoCycle; autoB.textContent = autoCycle ? '❚❚ 暂停变形' : '▶ 自动变形'; if (autoCycle) trigger(); };
+
+  addDefs(svg, 'mp');
+  const STEPS = 30, cx = 205, cy = 162, rO = 122, rI = 72;
+  const barX = 132, barMaxW = 370, barTop = 26, barGap = 46, barH = 28;
+  let sa = -Math.PI / 2, gap = 0.045;
+
+  const shapes = items.map((it, idx) => {
+    const frac = it.value / tot, sw = Math.max(0.06, frac * Math.PI * 2 - gap);
+    const a0 = sa + gap / 2, a1 = a0 + sw; sa += frac * Math.PI * 2;
+    const dp = [], bp = [];
+    for (let s = 0; s <= STEPS; s++) { const a = a0 + (a1 - a0) * (s / STEPS); dp.push([cx + Math.cos(a) * rO, cy + Math.sin(a) * rO]); }
+    for (let s = STEPS; s >= 0; s--) { const a = a0 + (a1 - a0) * (s / STEPS); dp.push([cx + Math.cos(a) * rI, cy + Math.sin(a) * rI]); }
+    const by = barTop + idx * barGap, bw = Math.max(12, (it.value / maxV) * barMaxW);
+    for (let s = 0; s <= STEPS; s++) bp.push([barX + bw * (s / STEPS), by]);
+    for (let s = STEPS; s >= 0; s--) bp.push([barX + bw * (s / STEPS), by + barH]);
+
+    const path = el('path', { fill: `url(#mp-g-${it.color.id})`, stroke: 'rgba(255,255,255,0.22)', filter: 'url(#mp-glow)', style: 'cursor:pointer' }, svg);
+    const lbl = el('text', { fill: '#eef3ff', 'font-size': 11.5, 'font-weight': 600 }, svg); lbl.textContent = it.name;
+    const val = el('text', { fill: '#c8d6f6', 'font-size': 11.5, 'font-weight': 700, 'font-variant-numeric': 'tabular-nums' }, svg);
+    val.textContent = `${fmtTok(it.value)} (${(frac*100).toFixed(1)}%)`;
+    path.addEventListener('mousemove', e => showTip(e, it.name, it.color.solid, [['30 天累计', fmtTok(it.value)], ['占比', (frac*100).toFixed(1) + '%']]));
+    path.addEventListener('mouseleave', hideTip);
+    return { dp, bp, path, lbl, val, dlx: 376, dly: 64 + idx * 36, blx: barX - 10, bly: by + 18, dvx: 626, dvy: 64 + idx * 36, bvx: barX + bw + 10, bvy: by + 18 };
+  });
+
+  const cG = el('g', { 'pointer-events': 'none' }, svg);
+  el('text', { x: cx, y: cy - 5, fill: '#94a3c7', 'font-size': 11, 'text-anchor': 'middle' }, cG).textContent = '总计 Token';
+  el('text', { x: cx, y: cy + 18, fill: '#fff', 'font-size': 19, 'font-weight': 700, 'text-anchor': 'middle' }, cG).textContent = fmtTok(tot);
+  const ease = x => x < 0.5 ? 8 * x * x * x * x : 1 - Math.pow(-2 * x + 2, 4) / 2;
+
+  function loop(ts) {
+    const elp = ts - animStart;
+    if (elp < 0) cur = fromMode;
+    else if (elp <= MORPH_MS) cur = fromMode + (toMode - fromMode) * ease(elp / MORPH_MS);
+    else {
+      cur = toMode;
+      const holdMs = toMode === 1 ? HOLD_BAR_MS : HOLD_DONUT_MS;
+      if (autoCycle && elp >= MORPH_MS + holdMs) { fromMode = toMode; toMode = toMode === 0 ? 1 : 0; animStart = ts; }
+    }
+
+    cG.setAttribute('opacity', Math.max(0, 1 - cur * 2.2).toFixed(3));
+    shapes.forEach((s, idx) => {
+      const lag = idx * 0.04, se = Math.max(0, Math.min(1, (cur - lag) / (1 - lag * 5 / 6)));
+      let d = '';
+      for (let i = 0; i < s.dp.length; i++) {
+        const x = s.dp[i][0] + (s.bp[i][0] - s.dp[i][0]) * se;
+        const y = s.dp[i][1] + (s.bp[i][1] - s.dp[i][1]) * se;
+        d += (i === 0 ? 'M' : 'L') + x.toFixed(1) + ',' + y.toFixed(1);
+      }
+      s.path.setAttribute('d', d + 'Z');
+      s.lbl.setAttribute('x', (s.dlx + (s.blx - s.dlx) * se).toFixed(1));
+      s.lbl.setAttribute('y', (s.dly + (s.bly - s.dly) * se).toFixed(1));
+      s.lbl.setAttribute('text-anchor', se > 0.5 ? 'end' : 'start');
+      s.val.setAttribute('x', (s.dvx + (s.bvx - s.dvx) * se).toFixed(1));
+      s.val.setAttribute('y', (s.dvy + (s.bvy - s.dvy) * se).toFixed(1));
+      s.val.setAttribute('text-anchor', se > 0.5 ? 'start' : 'end');
+    });
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+}
+
+// ============================================================================
+// 05. SANKEY DIAGRAM (Full Width 1240x350, Staged Left->Mid->Right Cascade + Particles)
+// ============================================================================
+function initSankey() {
+  const svg = document.getElementById('svg-sankey');
+  const ctrl = document.getElementById('c-sankey');
+  document.getElementById('m-sankey').textContent = fmtTok(TOT_TOK);
+  document.getElementById('s-sankey').textContent = `缓存命中率 ${((TOT_CACHE / TOT_TOK) * 100).toFixed(1)}% · 左→中→右接力流向`;
+
+  let flowOn = true;
+  ctrl.innerHTML = `<button class="play-btn" id="sk-btn">❚❚ 暂停流动</button><span class="ctrl-note">左侧源节点 → 第一级流带 → 缓存/新增中列 → 第二级流带 → 6 大模型去向</span>`;
+  const skB = document.getElementById('sk-btn');
+  skB.onclick = () => { flowOn = !flowOn; skB.textContent = flowOn ? '❚❚ 暂停流动' : '▶ 恢复流动'; };
+
+  const defs = addDefs(svg, 'sk');
+  const cRatio = TOT_CACHE / TOT_TOK, nRatio = TOT_NEW / TOT_TOK;
+  const rModels = MODELS.map(m => ({ name: m, val: CUM[N-1].models[m], color: MCOLOR[m] })).sort((a, b) => b.val - a.val);
+  document.getElementById('l-sankey').innerHTML = [
+    { l: '缓存读取 Cache', c: PALETTE[1].solid }, { l: '新增生成 New', c: PALETTE[0].solid },
+    ...rModels.slice(0, 4).map(m => ({ l: m.name, c: m.color.solid }))
+  ].map(x => `<span class="leg-item"><span class="leg-dot" style="background:${x.c}"></span>${x.l}</span>`).join('');
+
+  const topY = 18, totH = 312, colX = [48, 490, 960], nw = 18;
+  const n0 = { x: colX[0], y: topY, h: totH, val: TOT_TOK, name: '30 天总算力', color: PALETTE[2] };
+  const hC = Math.max(24, (totH - 16) * cRatio), hN = Math.max(24, (totH - 16) * nRatio);
+  const mids = [
+    { x: colX[1], y: topY, h: hC, val: TOT_CACHE, name: '缓存读取 Cache', color: PALETTE[1] },
+    { x: colX[1], y: topY + hC + 16, h: hN, val: TOT_NEW, name: '新增生成 New', color: PALETTE[0] }
+  ];
+  let cy2 = topY; const av2 = totH - 10 * (rModels.length - 1);
+  const rights = rModels.map(m => { const h = Math.max(10, (m.val / TOT_TOK) * av2); const o = { x: colX[2], y: cy2, h, val: m.val, name: m.name, color: m.color }; cy2 += h + 10; return o; });
+
+  const cp1 = el('clipPath', { id: 'sk-c1' }, defs), cr1 = el('rect', { x: colX[0] + nw, y: 0, width: 0, height: 350 }, cp1);
+  const cp2 = el('clipPath', { id: 'sk-c2' }, defs), cr2 = el('rect', { x: colX[1] + nw, y: 0, width: 0, height: 350 }, cp2);
+  const lg1 = el('g', { 'clip-path': 'url(#sk-c1)' }, svg), lg2 = el('g', { 'clip-path': 'url(#sk-c2)' }, svg);
+  const pG = el('g', { 'pointer-events': 'none' }, svg), nG = el('g', {}, svg);
+  const allP = [], parts = [];
+  const cubic = (a, b, c, d, u) => { const m = 1 - u; return m*m*m*a + 3*m*m*u*b + 3*m*u*u*c + u*u*u*d; };
+
+  let li = 0;
+  function link(st, src, sy0, sh, dst, dy0, dh, val, la, lb, ca, cb) {
+    const gid = `sk-lg-${li++}`;
+    const g = el('linearGradient', { id: gid, x1: '0%', y1: '0%', x2: '100%', y2: '0%' }, defs);
+    el('stop', { offset: '0%', 'stop-color': ca.from, 'stop-opacity': '0.56' }, g);
+    el('stop', { offset: '100%', 'stop-color': cb.from, 'stop-opacity': '0.46' }, g);
+    const x0 = src.x + nw, x1 = dst.x, mx = (x0 + x1) / 2;
+    const d = `M ${x0} ${sy0} C ${mx} ${sy0},${mx} ${dy0},${x1} ${dy0} L ${x1} ${dy0+dh} C ${mx} ${dy0+dh},${mx} ${sy0+sh},${x0} ${sy0+sh} Z`;
+    const p = el('path', { d, fill: `url(#${gid})`, style: 'cursor:pointer;transition:opacity 0.2s' }, st === 1 ? lg1 : lg2);
+    p.addEventListener('mousemove', e => { allP.forEach(x => x.style.opacity = x === p ? '1' : '0.16'); showTip(e, `${la} → ${lb}`, cb.solid, [['流量', fmtTok(val)], ['占比', ((val/TOT_TOK)*100).toFixed(1)+'%']]); });
+    p.addEventListener('mouseleave', () => { allP.forEach(x => x.style.opacity = '0.92'); hideTip(); });
+    allP.push(p);
+
+    const cnt = Math.max(1, Math.min(10, Math.round((val / TOT_TOK) * 28)));
+    for (let k = 0; k < cnt; k++) {
+      const lane = (k + 0.5) / cnt, r = Math.max(2, Math.min(3.8, Math.min(sh, dh) * 0.16));
+      const dot = el('circle', { r: r.toFixed(1), fill: '#fff', 'fill-opacity': '0', filter: 'url(#sk-glow)' }, pG);
+      parts.push({ st, dot, x0, x1, mx, sy: sy0 + sh * (0.15 + 0.7 * lane), dy: dy0 + dh * (0.15 + 0.7 * lane), u: (k / cnt + li * 0.11) % 1, sp: 0.23 + (k % 3) * 0.05 });
+    }
+  }
+  let sy = n0.y;
+  mids.forEach(mn => { const sh = (mn.val / n0.val) * n0.h; link(1, n0, sy, sh, mn, mn.y, mn.h, mn.val, n0.name, mn.name, n0.color, mn.color); sy += sh; });
+  const mOff = [mids[0].y, mids[1].y];
+  rights.forEach(rn => {
+    const cv = rn.val * cRatio, nv = rn.val * nRatio;
+    const chs = (cv / mids[0].val) * mids[0].h, nhs = (nv / mids[1].val) * mids[1].h;
+    const chd = rn.h * cRatio, nhd = rn.h * nRatio;
+    link(2, mids[0], mOff[0], chs, rn, rn.y, chd, cv, mids[0].name, rn.name, mids[0].color, rn.color);
+    link(2, mids[1], mOff[1], nhs, rn, rn.y + chd, nhd, nv, mids[1].name, rn.name, mids[1].color, rn.color);
+    mOff[0] += chs; mOff[1] += nhs;
+  });
+
+  const nAnims = [];
+  function mkNode(n, align, sMs, dMs) {
+    const g = el('g', {}, nG);
+    const rect = el('rect', { x: n.x, y: n.y, width: nw, height: 0, rx: 5, fill: `url(#sk-vg-${n.color.id})`, stroke: 'rgba(255,255,255,0.28)', opacity: 0 }, g);
+    const lG = el('g', { opacity: 0 }, g);
+    const ty = n.y + n.h / 2 + 4;
+    if (align === 'mid') {
+      el('text', { x: n.x + nw + 10, y: ty - 6, fill: '#fff', 'font-size': 13, 'font-weight': 700 }, lG).textContent = n.name;
+      el('text', { x: n.x + nw + 10, y: ty + 11, fill: '#9ba8c7', 'font-size': 12 }, lG).textContent = fmtTok(n.val);
+    } else if (align === 'right') {
+      el('text', { x: n.x + nw + 10, y: ty, fill: '#eef3ff', 'font-size': 12.5, 'font-weight': 600 }, lG).textContent = `${n.name}  ${fmtTok(n.val)}`;
+    } else {
+      el('text', { x: n.x + nw + 10, y: n.y + 20, fill: '#fff', 'font-size': 13.5, 'font-weight': 700 }, lG).textContent = n.name;
+      el('text', { x: n.x + nw + 10, y: n.y + 39, fill: '#b8c8ee', 'font-size': 12.5 }, lG).textContent = fmtTok(n.val);
+    }
+    nAnims.push({ rect, lG, fullH: n.h, sMs, dMs });
+  }
+  mkNode(n0, 'left', 0, 460);
+  mids.forEach((mn, i) => mkNode(mn, 'mid', 1100 + i * 110, 420));
+  rights.forEach((rn, i) => mkNode(rn, 'right', 2200 + i * 75, 380));
+
+  const sp1 = colX[1] - (colX[0] + nw), sp2 = colX[2] - (colX[1] + nw);
+  const eOut = x => 1 - Math.pow(1 - x, 3), eSine = x => -(Math.cos(Math.PI * x) - 1) / 2;
+  const start = performance.now(); let lastTs = start;
+
+  function loop(ts) {
+    const dt = Math.min(0.05, (ts - lastTs) / 1000); lastTs = ts;
+    const elp = ts - start;
+    nAnims.forEach(a => {
+      const p = Math.min(1, Math.max(0, (elp - a.sMs) / a.dMs));
+      a.rect.setAttribute('height', (a.fullH * eOut(p)).toFixed(1));
+      a.rect.setAttribute('opacity', p > 0 ? Math.min(1, p * 2.2).toFixed(2) : '0');
+      a.lG.setAttribute('opacity', p > 0.35 ? ((p - 0.35) / 0.65).toFixed(2) : '0');
+    });
+    const p1 = Math.min(1, Math.max(0, (elp - 350) / 900));
+    const p2 = Math.min(1, Math.max(0, (elp - 1450) / 900));
+    cr1.setAttribute('width', (sp1 * eSine(p1)).toFixed(1));
+    cr2.setAttribute('width', (sp2 * eSine(p2)).toFixed(1));
+    parts.forEach(pt => {
+      const rdy = pt.st === 1 ? p1 : p2;
+      if (rdy < 0.85) { pt.dot.setAttribute('fill-opacity', '0'); return; }
+      if (flowOn) pt.u = (pt.u + dt * pt.sp) % 1;
+      const x = cubic(pt.x0, pt.mx, pt.mx, pt.x1, pt.u), y = cubic(pt.sy, pt.sy, pt.dy, pt.dy, pt.u);
+      pt.dot.setAttribute('cx', x.toFixed(1)); pt.dot.setAttribute('cy', y.toFixed(1));
+      pt.dot.setAttribute('fill-opacity', (0.88 * Math.sin(pt.u * Math.PI) * Math.min(1, (rdy - 0.85) / 0.15)).toFixed(2));
+    });
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+}
+
+// ============================================================================
+// 06. ANIMATED BUBBLE CHART (Half Width 640x320, Bright Thick Trails, 3.0d/s)
+// ============================================================================
+function initBubble() {
+  const svg = document.getElementById('svg-bubble');
+  const ctrl = document.getElementById('c-bubble');
+  const mEl = document.getElementById('m-bubble');
+  const sEl = document.getElementById('s-bubble');
+
+  const frames = [], act = {}, cum = {};
+  MODELS.forEach(m => { act[m] = 0; cum[m] = 0; });
+  DAILY.forEach(d => {
+    const f = {};
+    MODELS.forEach(m => {
+      const v = d.models[m] || 0;
+      if (v > 0) act[m]++;
+      cum[m] += v;
+      f[m] = { a: act[m], avg: act[m] > 0 ? cum[m] / act[m] : 0, tot: cum[m] };
+    });
+    frames.push({ day: d.day, data: f });
+  });
+
+  let t = 0, playing = true, lastTs = 0;
+  ctrl.innerHTML = `
+    <button class="play-btn" id="bb-btn">❚❚ 暂停</button>
+    <div class="scrubber-wrap"><input type="range" class="scrubber" id="bb-sl" min="0" max="${N-1}" step="0.02" value="0" /></div>
+  `;
+  const btn = document.getElementById('bb-btn'), sl = document.getElementById('bb-sl');
+  btn.onclick = () => { if (!playing && t >= N - 1 - 0.01) t = 0; playing = !playing; btn.textContent = playing ? '❚❚ 暂停' : '▶ 运行'; if (playing) lastTs = performance.now(); };
+  sl.oninput = () => { t = parseFloat(sl.value); playing = false; btn.textContent = '▶ 运行'; };
+
+  addDefs(svg, 'bb');
+  const pL = 56, pR = 24, pT = 14, pB = 38, W = 640 - pL - pR, H = 320 - pT - pB;
+  const maxX = 32, maxY = 1.8e9, maxTot = 26e9;
+  const xs = v => pL + (v / maxX) * W, ys = v => pT + H - (Math.min(v, maxY) / maxY) * H, rs = v => v <= 0 ? 0 : 6 + Math.sqrt(v / maxTot) * 34;
+
+  for (let yv = 0; yv <= maxY; yv += 0.45e9) {
+    const y = ys(yv);
+    el('line', { x1: pL, y1: y, x2: pL + W, y2: y, stroke: 'rgba(148,173,224,0.11)', 'stroke-dasharray': yv === 0 ? '' : '3 4' }, svg);
+    el('text', { x: pL - 8, y: y + 4, fill: '#7584a8', 'font-size': 10.5, 'text-anchor': 'end' }, svg).textContent = yv === 0 ? '0' : fmtTok(yv);
+  }
+  for (let xv = 0; xv <= 30; xv += 6) {
+    const x = xs(xv);
+    el('line', { x1: x, y1: pT, x2: x, y2: pT + H, stroke: 'rgba(148,173,224,0.08)' }, svg);
+    el('text', { x, y: pT + H + 18, fill: '#7584a8', 'font-size': 10.5, 'text-anchor': 'middle' }, svg).textContent = `${xv}天`;
+  }
+
+  const trG = el('g', {}, svg), bbG = el('g', {}, svg), nds = {};
+  MODELS.forEach(m => {
+    const col = MCOLOR[m];
+    const tr = el('polyline', { fill: 'none', stroke: col.from, 'stroke-width': 3.4, 'stroke-opacity': 0.74, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', filter: 'url(#bb-glow)' }, trG);
+    const g = el('g', { style: 'cursor:pointer' }, bbG);
+    const c = el('circle', { r: 0, fill: `url(#bb-dg-${col.id})`, stroke: 'rgba(255,255,255,0.48)', 'stroke-width': 1.2, filter: 'url(#bb-glow)' }, g);
+    const l = el('text', { fill: '#fff', 'font-size': 9.5, 'font-weight': 700, 'text-anchor': 'middle', 'pointer-events': 'none' }, g);
+    l.textContent = m.split(' ')[0];
+    g.addEventListener('mousemove', e => showTip(e, m, col.solid, [['活跃天数', `${nds[m].c.a.toFixed(0)} 天`], ['日均 Token', fmtTok(nds[m].c.avg)], ['累计总 Token', fmtTok(nds[m].c.tot)]]));
+    g.addEventListener('mouseleave', hideTip);
+    nds[m] = { tr, c, l, cur: { a: 0, avg: 0, tot: 0 } };
+  });
+
+  function loop(ts) {
+    if (!lastTs) lastTs = ts;
+    const dt = Math.min(0.05, (ts - lastTs) / 1000); lastTs = ts;
+    if (playing) {
+      t += dt * 3.0;
+      if (t >= N - 1) { t = N - 1; playing = false; btn.textContent = '▶ 运行'; }
+      sl.value = t.toFixed(2);
+    }
+    const i0 = Math.min(N - 1, Math.floor(t)), i1 = Math.min(N - 1, i0 + 1), f = t - i0;
+    let stot = 0;
+    MODELS.forEach(m => {
+      const a = frames[i0].data[m], b = frames[i1].data[m];
+      const av = a.a + (b.a - a.a) * f, avg = a.avg + (b.avg - a.avg) * f, tot = a.tot + (b.tot - a.tot) * f;
+      stot += tot;
+      const x = xs(av), y = ys(avg), r = rs(tot), nd = nds[m];
+      nd.c = { a: av, avg, tot };
+      nd.c_el = nd.c;
+      nd.tr.setAttribute('points', frames.slice(0, i0 + 1).map(fr => `${xs(fr.data[m].a).toFixed(1)},${ys(fr.data[m].avg).toFixed(1)}`).concat([`${x.toFixed(1)},${y.toFixed(1)}`]).join(' '));
+      const circ = nd.l.previousSibling;
+      circ.setAttribute('cx', x.toFixed(1)); circ.setAttribute('cy', y.toFixed(1)); circ.setAttribute('r', r.toFixed(1));
+      nd.l.setAttribute('x', x.toFixed(1)); nd.l.setAttribute('y', (y + 3.5).toFixed(1)); nd.l.setAttribute('opacity', r > 15 ? '1' : '0');
+    });
+    mEl.textContent = fmtTok(stot);
+    sEl.textContent = `截至 ${shortDay(DAILY[i0].day)} · 轨迹尾迹追踪`;
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+}
+
+// ============================================================================
+// 07. STREAMGRAPH (Half Width 640x320, Silky 60fps Sub-pixel Reveal)
+// ============================================================================
+function initStream() {
+  const svg = document.getElementById('svg-stream');
+  const ctrl = document.getElementById('c-stream');
+  const mEl = document.getElementById('m-stream');
+  const sEl = document.getElementById('s-stream');
+
+  let playing = true, rev = 0, lastTs = 0, hov = false;
+  ctrl.innerHTML = `<button class="play-btn" id="st-btn">❚❚ 暂停</button><span class="ctrl-note">左右滑动鼠标逐日扫描各模型算力潮汐</span>`;
+  const btn = document.getElementById('st-btn');
+  btn.onclick = () => { if (!playing && rev >= 0.999) rev = 0; playing = !playing; btn.textContent = playing ? '❚❚ 暂停' : '▶ 播放'; if (playing) lastTs = performance.now(); };
+
+  const defs = addDefs(svg, 'st');
+  const pL = 16, pR = 16, pT = 18, pB = 34, W = 640 - pL - pR, H = 320 - pT - pB;
+  const tots = DAILY.map(d => MODELS.reduce((s, m) => s + (d.models[m] || 0), 0));
+  const maxD = Math.max(...tots), xAt = i => pL + (i / (N - 1)) * W, sy = H / (maxD * 1.14), midY = pT + H / 2;
+
+  const bands = MODELS.map(m => ({ m, col: MCOLOR[m], top: [], bot: [] }));
+  for (let i = 0; i < N; i++) {
+    let c = midY - (tots[i] * sy) / 2;
+    MODELS.forEach((m, mi) => { const h = (DAILY[i].models[m] || 0) * sy; bands[mi].top.push([xAt(i), c]); bands[mi].bot.push([xAt(i), c + h]); c += h; });
+  }
+  function spath(pts) {
+    let d = `M ${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const p0 = pts[Math.max(0, i-1)], p1 = pts[i], p2 = pts[i+1], p3 = pts[Math.min(pts.length-1, i+2)];
+      d += ` C ${(p1[0]+(p2[0]-p0[0])/6).toFixed(1)},${(p1[1]+(p2[1]-p0[1])/6).toFixed(1)} ${(p2[0]-(p3[0]-p1[0])/6).toFixed(1)},${(p2[1]-(p3[1]-p1[1])/6).toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`;
+    }
+    return d;
+  }
+  [0, 7, 14, 21, N-1].forEach(i => {
+    const x = xAt(i);
+    el('line', { x1: x, y1: pT, x2: x, y2: pT + H, stroke: 'rgba(148,173,224,0.08)' }, svg);
+    el('text', { x, y: pT + H + 18, fill: '#7584a8', 'font-size': 10.5, 'text-anchor': 'middle' }, svg).textContent = shortDay(DAILY[i].day);
+  });
+
+  const cp = el('clipPath', { id: 'st-cp' }, defs), cr = el('rect', { x: pL, y: 0, width: 0, height: 320 }, cp);
+  const bG = el('g', { 'clip-path': 'url(#st-cp)' }, svg);
+  bands.forEach(b => {
+    const rb = [...b.bot].reverse();
+    const d = spath(b.top) + ` L ${rb[0][0].toFixed(1)},${rb[0][1].toFixed(1)}` + spath(rb).replace(/^M [^ ]+/, '') + ' Z';
+    el('path', { d, fill: `url(#st-g-${b.col.id})`, 'fill-opacity': 0.92, stroke: 'rgba(255,255,255,0.16)', 'stroke-width': 0.7 }, bG);
+  });
+
+  const sLine = el('line', { x1: pL, y1: pT - 4, x2: pL, y2: pT + H + 4, stroke: '#eef3ff', 'stroke-width': 1.5 }, svg);
+  const sDot = el('circle', { cx: pL, cy: pT - 4, r: 4, fill: '#fff', stroke: '#6c9bf2', 'stroke-width': 2 }, svg);
+  const ov = el('rect', { x: pL, y: pT, width: W, height: H, fill: 'transparent', style: 'cursor:crosshair' }, svg);
+
+  function upd(posF, evt) {
+    const cl = Math.max(0, Math.min(N - 1, posF));
+    const x = pL + (cl / (N - 1)) * W;
+    sLine.setAttribute('x1', x.toFixed(2)); sLine.setAttribute('x2', x.toFixed(2)); sDot.setAttribute('cx', x.toFixed(2));
+    const i0 = Math.floor(cl), i1 = Math.min(N - 1, i0 + 1), fr = cl - i0;
+    const itok = tots[i0] + (tots[i1] - tots[i0]) * fr;
+    const d = DAILY[Math.round(cl)];
+    mEl.textContent = fmtTok(itok);
+    sEl.textContent = `${shortDay(d.day)} 当日总 Token · ${d.wPr + d.pPr} PR`;
+    if (evt) showTip(evt, `日期 ${d.day}`, '#6c9bf2', MODELS.map(m => [m, d.models[m]]).sort((a, b) => b[1] - a[1]).map(([m, v]) => [m, fmtTok(v)]));
+  }
+  ov.addEventListener('mousemove', e => { hov = true; const r = svg.getBoundingClientRect(); upd((((e.clientX - r.left) / r.width) * 640 - pL) / W * (N - 1), e); });
+  ov.addEventListener('mouseleave', () => { hov = false; hideTip(); });
+
+  function loop(ts) {
+    if (!lastTs) lastTs = ts;
+    const dt = Math.min(0.05, (ts - lastTs) / 1000); lastTs = ts;
+    if (playing) { rev = Math.min(1, rev + dt / 2.5); if (rev >= 1) { playing = false; btn.textContent = '▶ 播放'; } }
+    const e = -(Math.cos(Math.PI * rev) - 1) / 2;
+    cr.setAttribute('width', (W * e + 1).toFixed(2));
+    if (!hov) upd(e * (N - 1), null);
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+}
+
+// ============================================================================
+// 04. UNIT CHART (Half Width 640x320, Spring Launch + Re-layout)
+// ============================================================================
+function initUnit() {
+  const svg = document.getElementById('svg-unit');
+  const ctrl = document.getElementById('c-unit');
+  const mEl = document.getElementById('m-unit');
+  const sEl = document.getElementById('s-unit');
+
+  const UNIT = 5;
+  const groups = RAW.repos.map((r, i) => ({ name: r.name, cat: r.category, prs: r.prs, blocks: Math.max(1, Math.round(r.prs / UNIT)), col: PALETTE[i % PALETTE.length] }));
+  const totPr = groups.reduce((s, g) => s + g.prs, 0), totB = groups.reduce((s, g) => s + g.blocks, 0);
+
+  let mode = 'byRepo', epoch = performance.now();
+  ctrl.innerHTML = `<button class="sec-btn active" id="un-r">按仓库</button><button class="sec-btn" id="un-c">Personal / Enterprise</button><button class="sec-btn" id="un-w">波浪矩阵</button>`;
+  addDefs(svg, 'un');
+  const lG = el('g', {}, svg), bG = el('g', {}, svg);
+  const units = []; let gi0 = 0;
+  groups.forEach((g, gi) => {
+    for (let k = 0; k < g.blocks; k++) {
+      const rect = el('rect', { width: 8.5, height: 8.5, rx: 2.5, fill: `url(#un-dg-${g.col.id})`, stroke: 'rgba(255,255,255,0.2)', 'stroke-width': 0.5, opacity: 0, style: 'cursor:pointer' }, bG);
+      rect.addEventListener('mousemove', e => showTip(e, g.name, g.col.solid, [['归属', g.cat === 'work' ? 'Enterprise' : 'Personal'], ['仓库 PR', fmtInt(g.prs)], ['每格', `${UNIT} PR`]]));
+      rect.addEventListener('mouseleave', hideTip);
+      units.push({ rect, g, gi, idx: gi0++, x: 320, y: 340, sx: 320, sy: 340, tx: 0, ty: 0, delay: 0, dur: 820 });
+    }
+  });
+
+  function setL(m, scatter) {
+    mode = m; lG.innerHTML = ''; epoch = performance.now();
+    if (m === 'byRepo') {
+      let cy = 18;
+      groups.forEach((g, gi) => {
+        el('text', { x: 8, y: cy + 8, fill: '#eef3ff', 'font-size': 11, 'font-weight': 600 }, lG).textContent = g.name;
+        el('text', { x: 632, y: cy + 8, fill: '#9ba8c7', 'font-size': 10.5, 'text-anchor': 'end' }, lG).textContent = `${g.prs}`;
+        const list = units.filter(u => u.gi === gi), cols = 38;
+        list.forEach((u, i) => { u.tx = 148 + (i % cols) * 11.5; u.ty = cy + Math.floor(i / cols) * 11.5; });
+        cy += Math.max(1, Math.ceil(list.length / cols)) * 11.5 + 14;
+      });
+    } else if (m === 'byCat') {
+      [{ k: 'personal', t: 'Personal 个人', x0: 14, cols: 32 }, { k: 'work', t: 'Enterprise 工作', x0: 418, cols: 17 }].forEach(gr => {
+        const list = units.filter(u => u.g.cat === gr.k);
+        const prs = groups.filter(g => g.cat === gr.k).reduce((s, g) => s + g.prs, 0);
+        el('text', { x: gr.x0, y: 20, fill: '#fff', 'font-size': 12.5, 'font-weight': 700 }, lG).textContent = `${gr.t} · ${fmtInt(prs)} PR`;
+        list.forEach((u, i) => { u.tx = gr.x0 + (i % gr.cols) * 11.8; u.ty = 38 + Math.floor(i / gr.cols) * 11.8; });
+      });
+    } else {
+      el('text', { x: 18, y: 20, fill: '#fff', 'font-size': 12.5, 'font-weight': 700 }, lG).textContent = `全部 ${fmtInt(totPr)} PR · 动态波浪矩阵`;
+      units.forEach((u, i) => { u.tx = 18 + (i % 46) * 13.1; u.ty = 44 + Math.floor(i / 46) * 18; });
+    }
+    units.forEach((u, i) => {
+      if (scatter) { const a = (i / totB) * Math.PI; u.sx = 320 + Math.cos(a) * 240; u.sy = 340; u.delay = i * 5; u.dur = 720; }
+      else { u.sx = u.x; u.sy = u.y; u.delay = (i % 38) * 14; u.dur = 980; }
+    });
+  }
+  const actB = id => ['un-r', 'un-c', 'un-w'].forEach(k => document.getElementById(k).classList.toggle('active', k === id));
+  document.getElementById('un-r').onclick = () => { actB('un-r'); setL('byRepo', false); };
+  document.getElementById('un-c').onclick = () => { actB('un-c'); setL('byCat', false); };
+  document.getElementById('un-w').onclick = () => { actB('un-w'); setL('wave', false); };
+  setL('byRepo', true);
+
+  const eBack = x => 1 + 2.4 * Math.pow(x - 1, 3) + 1.4 * Math.pow(x - 1, 2);
+  function loop(ts) {
+    const dt = ts - epoch; let landed = 0;
+    units.forEach(u => {
+      const loc = dt - u.delay;
+      if (loc <= 0) { u.rect.setAttribute('opacity', '0'); return; }
+      const p = Math.min(1, loc / u.dur), e = eBack(p);
+      const wy = (mode === 'wave' && p >= 1) ? Math.sin(ts * 0.0032 + (u.idx % 46) * 0.28) * 5 : 0;
+      u.x = u.sx + (u.tx - u.sx) * e; u.y = u.sy + (u.ty - u.sy) * e + wy;
+      u.rect.setAttribute('x', u.x.toFixed(1)); u.rect.setAttribute('y', u.y.toFixed(1));
+      u.rect.setAttribute('opacity', Math.min(1, p * 2.5).toFixed(2));
+      if (p > 0.35) landed++;
+    });
+    mEl.textContent = fmtInt(Math.round((landed / totB) * totPr)) + ' PRs';
+    sEl.textContent = `每格 = ${UNIT} PR · ${landed}/${totB} 单元`;
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+}
+
+// ============================================================================
+// 08. WATERFALL CHART (Half Width 640x320, Calm Staggered Cascade)
+// ============================================================================
+function initWaterfall() {
+  const svg = document.getElementById('svg-waterfall');
+  const ctrl = document.getElementById('c-waterfall');
+  document.getElementById('m-waterfall').textContent = fmtTok(TOT_NEW);
+  document.getElementById('s-waterfall').textContent = `净新增结余（缓存命中 ${fmtTok(TOT_CACHE)}）`;
+  ctrl.innerHTML = `<span class="ctrl-note">蓝色总量基准 → 6 大模型依次向下扣减拆解 → 橙色非缓存净新增结余</span>`;
+
+  addDefs(svg, 'wf');
+  const sorted = MODELS.map(m => ({ name: m, val: CUM[N-1].models[m], col: MCOLOR[m] })).sort((a, b) => b.val - a.val);
+  const steps = [{ name: '总量', full: '30天总 Token', start: 0, end: TOT_TOK, delta: TOT_TOK, type: 'total', col: PALETTE[1] }];
+  let cur = TOT_TOK;
+  sorted.forEach(m => { const nxt = Math.max(0, cur - m.val); steps.push({ name: m.name.split(' ')[0], full: m.name, start: nxt, end: cur, delta: -m.val, type: 'step', col: m.col }); cur = nxt; });
+  steps.push({ name: '净新增', full: '非缓存净新增 Token', start: 0, end: TOT_NEW, delta: TOT_NEW, type: 'sum', col: PALETTE[0] });
+
+  const pL = 52, pR = 12, pT = 22, pB = 42, W = 640 - pL - pR, H = 320 - pT - pB;
+  const maxY = TOT_TOK * 1.12, ys = v => pT + H - (v / maxY) * H;
+  const slot = W / steps.length, bw = Math.min(46, slot * 0.62);
+
+  for (let i = 0; i <= 4; i++) {
+    const v = (maxY / 4) * i, y = ys(v);
+    el('line', { x1: pL, y1: y, x2: pL + W, y2: y, stroke: 'rgba(148,173,224,0.10)', 'stroke-dasharray': i === 0 ? '' : '3 4' }, svg);
+    el('text', { x: pL - 7, y: y + 4, fill: '#7584a8', 'font-size': 10, 'text-anchor': 'end' }, svg).textContent = i === 0 ? '0' : fmtTok(v);
+  }
+
+  const bars = [];
+  steps.forEach((st, idx) => {
+    const cx = pL + idx * slot + slot / 2, bx = cx - bw / 2;
+    const yT = ys(Math.max(st.start, st.end)), yB = ys(Math.min(st.start, st.end)), h = Math.max(4, yB - yT);
+    let conn = null;
+    if (idx < steps.length - 2) {
+      const ncx = pL + (idx + 1) * slot + slot / 2, cy = ys(st.type === 'total' ? st.end : st.start);
+      conn = el('line', { x1: bx + bw, y1: cy, x2: ncx - bw / 2, y2: cy, stroke: 'rgba(180,205,255,0.42)', 'stroke-dasharray': '3 3', opacity: 0 }, svg);
+    }
+    const rect = el('rect', { x: bx, y: yB, width: bw, height: 0, rx: 6, fill: `url(#wf-vg-${st.col.id})`, stroke: 'rgba(255,255,255,0.24)', filter: 'url(#wf-glow)', style: 'cursor:pointer' }, svg);
+    const vt = el('text', { x: cx, y: yT - 6, fill: '#f1f5ff', 'font-size': 10, 'font-weight': 700, 'text-anchor': 'middle', opacity: 0 }, svg);
+    vt.textContent = (st.delta < 0 ? '-' : '') + fmtTok(Math.abs(st.delta));
+    el('text', { x: cx, y: pT + H + 18, fill: '#b7c5e6', 'font-size': 10.5, 'font-weight': 600, 'text-anchor': 'middle' }, svg).textContent = st.name;
+    rect.addEventListener('mousemove', e => showTip(e, st.full, st.col.solid, [['数值', (st.delta < 0 ? '-' : '') + fmtTok(Math.abs(st.delta))], ['占比', ((Math.abs(st.delta)/TOT_TOK)*100).toFixed(1)+'%']]));
+    rect.addEventListener('mouseleave', hideTip);
+    bars.push({ rect, vt, conn, yT, yB, h, isDown: st.delta < 0, delay: idx * 230, dur: 820 });
+  });
+
+  const t0 = performance.now();
+  function loop(ts) {
+    let any = false;
+    bars.forEach(b => {
+      const p = Math.min(1, Math.max(0, (ts - t0 - b.delay) / b.dur)), e = 1 - Math.pow(1 - p, 3), ch = b.h * e;
+      if (b.isDown) { b.rect.setAttribute('y', b.yT.toFixed(1)); b.rect.setAttribute('height', ch.toFixed(1)); }
+      else { b.rect.setAttribute('y', (b.yB - ch).toFixed(1)); b.rect.setAttribute('height', ch.toFixed(1)); }
+      b.vt.setAttribute('opacity', Math.min(1, p * 1.4).toFixed(2));
+      if (b.conn) b.conn.setAttribute('opacity', p > 0.65 ? ((p - 0.65) / 0.35).toFixed(2) : '0');
+      if (p < 1) any = true;
+    });
+    if (any) requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+}
+
+// Mount all 8 charts (first row immediate; lower rows trigger cleanly on scroll-in)
+initRace();
+onVisible('card-treemap', initTreemap);
+onVisible('card-morph', initMorph);
+onVisible('card-sankey', initSankey);
+onVisible('card-bubble', initBubble);
+onVisible('card-stream', initStream);
+onVisible('card-unit', initUnit);
+onVisible('card-waterfall', initWaterfall);
+</script>
+</body>
+</html>
+"""
+
+final_html = HTML.replace("__DATA_JSON__", data_json)
+OUT_PATH.write_text(final_html, encoding="utf-8")
+print(f"Wrote {OUT_PATH} ({len(final_html):,} bytes)")
