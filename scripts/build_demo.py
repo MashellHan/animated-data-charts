@@ -676,6 +676,22 @@ HTML = r"""<!DOCTYPE html>
       <div class="card-body"><svg class="svg-third" id="svg-chord" viewBox="0 0 640 320"></svg></div>
       <div class="card-foot"><span>环形节点按序点亮 → 贝塞尔弦带次第连结并伴随脉冲粒子</span></div>
     </section>
+
+    <section class="card span-4" id="card-beeswarm">
+      <div class="card-head">
+        <div>
+          <div class="card-kicker"><span class="card-num">15</span>物理排斥蜂群 · Animated Beeswarm</div>
+          <h2 class="card-title">单日算力分布蜂群图</h2>
+        </div>
+        <div class="card-metric-wrap">
+          <div class="card-metric" id="m-beeswarm">—</div>
+          <div class="card-sub" id="s-beeswarm">弹性避让成簇 · 一键切换维度重组</div>
+        </div>
+      </div>
+      <div class="card-ctrl" id="c-beeswarm"></div>
+      <div class="card-body"><svg class="svg-third" id="svg-beeswarm" viewBox="0 0 640 320"></svg></div>
+      <div class="card-foot"><span>180 颗模型日样本经碰撞排斥自动成簇 · 切换分组平滑飞散重组</span></div>
+    </section>
   </main>
 </div>
 
@@ -2247,6 +2263,126 @@ function initChord() {
   return () => { start = performance.now(); lastTs = start; hoverIdx = -1; };
 }
 
+// ============================================================================
+// 15. ANIMATED BEESWARM (640x320, Physics Collision Packing + Mode Re-cluster)
+// ============================================================================
+function initBeeswarm() {
+  const svg = document.getElementById('svg-beeswarm');
+  const ctrl = document.getElementById('c-beeswarm');
+  const mEl = document.getElementById('m-beeswarm');
+  const sEl = document.getElementById('s-beeswarm');
+
+  let mode = 'merged';
+  ctrl.innerHTML = `<button class="sec-btn active" id="bs-m">单轴总览</button>` +
+    `<button class="sec-btn" id="bs-g">按模型分层</button>`;
+
+  addDefs(svg, 'bs');
+  const pL = 56, pR = 22, pT = 26, pB = 34, W = 640 - pL - pR, H = 320 - pT - pB;
+  const gAxis = el('g', {}, svg), gDots = el('g', {}, svg);
+
+  // Build 180 samples (30 days x 6 models)
+  const samples = [];
+  DAILY.forEach((d, di) => {
+    MODELS.forEach((m, mi) => {
+      samples.push({ day: d.day, di, m, mi, val: d.models[m], col: MCOLOR[m] });
+    });
+  });
+  const maxV = Math.max(...samples.map(s => s.val), 1);
+  const avgV = samples.reduce((a, s) => a + s.val, 0) / samples.length;
+  mEl.textContent = fmtTok(avgV);
+  sEl.textContent = `180 组日样本均值 · 峰值 ${fmtTok(maxV)}`;
+
+  for (let i = 0; i <= 4; i++) {
+    const v = (maxV / 4) * i;
+    const x = pL + (v / maxV) * W;
+    el('line', { x1: x, y1: pT, x2: x, y2: pT + H, stroke: 'rgba(148,173,224,0.10)', 'stroke-dasharray': i === 0 ? '' : '3 4' }, gAxis);
+    el('text', { x, y: pT + H + 18, fill: '#7584a8', 'font-size': 10.5, 'text-anchor': 'middle' }, gAxis).textContent = i === 0 ? '0' : fmtTok(v);
+  }
+  const rowLabels = MODELS.map((m, i) => {
+    const y = pT + (i + 0.5) * (H / MODELS.length);
+    const t = el('text', { x: pL - 8, y: y + 4, fill: '#9ba8c7', 'font-size': 10, 'font-weight': 600, 'text-anchor': 'end', opacity: 0 }, gAxis);
+    t.textContent = m.split(' ')[0];
+    return t;
+  });
+
+  // Deterministic beeswarm packing
+  function computeTargets(mMode) {
+    const placed = [];
+    const out = new Array(samples.length);
+    const order = samples.map((s, idx) => ({ s, idx })).sort((a, b) => b.s.val - a.s.val);
+    order.forEach(({ s, idx }) => {
+      const tx = pL + (s.val / maxV) * W;
+      const r = 3.2 + Math.sqrt(s.val / maxV) * 4.4;
+      const baseY = mMode === 'merged' ? (pT + H / 2) : (pT + (s.mi + 0.5) * (H / MODELS.length));
+      let bestY = baseY;
+      for (let step = 0; step < 36; step++) {
+        const off = step === 0 ? 0 : (step % 2 === 1 ? 1 : -1) * Math.ceil(step / 2) * 3.4;
+        const candY = baseY + off;
+        if (candY < pT + r || candY > pT + H - r) continue;
+        let hit = false;
+        for (const p of placed) {
+          if (Math.abs(p.x - tx) > p.r + r + 1.5) continue;
+          const dx = p.x - tx, dy = p.y - candY;
+          if (dx * dx + dy * dy < Math.pow(p.r + r + 1.4, 2)) { hit = true; break; }
+        }
+        if (!hit) { bestY = candY; break; }
+      }
+      placed.push({ x: tx, y: bestY, r });
+      out[idx] = { tx, ty: bestY, r };
+    });
+    return out;
+  }
+
+  const tMerged = computeTargets('merged');
+  const tGrouped = computeTargets('grouped');
+  const nodes = samples.map((s, idx) => {
+    const c = el('circle', { cx: 320, cy: 160, r: tMerged[idx].r.toFixed(1), fill: `url(#bs-dg-${s.col.id})`, stroke: 'rgba(255,255,255,0.28)', 'stroke-width': 0.7, opacity: 0, style: 'cursor:pointer' }, gDots);
+    c.addEventListener('mousemove', e => showTip(e, `${s.m} · ${s.day}`, s.col.solid, [['当日 Token', fmtTok(s.val)], ['占峰值', ((s.val / maxV) * 100).toFixed(1) + '%']]));
+    c.addEventListener('mouseleave', hideTip);
+    return { c, x: 320, y: 160, sx: 320, sy: 160, tx: tMerged[idx].tx, ty: tMerged[idx].ty, delay: (idx % 30) * 18 };
+  });
+
+  let epoch = performance.now();
+  function applyMode(mMode, scatter) {
+    mode = mMode;
+    epoch = performance.now();
+    const tg = mMode === 'merged' ? tMerged : tGrouped;
+    rowLabels.forEach(l => l.setAttribute('opacity', mMode === 'grouped' ? '1' : '0'));
+    nodes.forEach((n, i) => {
+      if (scatter) {
+        const a = (i / nodes.length) * Math.PI * 2;
+        n.sx = 320 + Math.cos(a) * 180;
+        n.sy = 160 + Math.sin(a) * 120;
+      } else {
+        n.sx = n.x; n.sy = n.y;
+      }
+      n.tx = tg[i].tx; n.ty = tg[i].ty;
+    });
+  }
+
+  const setAct = id => ['bs-m', 'bs-g'].forEach(k => document.getElementById(k).classList.toggle('active', k === id));
+  document.getElementById('bs-m').onclick = () => { setAct('bs-m'); applyMode('merged', false); };
+  document.getElementById('bs-g').onclick = () => { setAct('bs-g'); applyMode('grouped', false); };
+  applyMode('merged', true);
+
+  const eOut = x => 1 - Math.pow(1 - x, 3);
+  function loop(ts) {
+    const dt = ts - epoch;
+    nodes.forEach(n => {
+      const p = Math.min(1, Math.max(0, (dt - n.delay) / 860));
+      const e = eOut(p);
+      n.x = n.sx + (n.tx - n.sx) * e;
+      n.y = n.sy + (n.ty - n.sy) * e;
+      n.c.setAttribute('cx', n.x.toFixed(1));
+      n.c.setAttribute('cy', n.y.toFixed(1));
+      n.c.setAttribute('opacity', Math.min(0.92, p * 2.2).toFixed(2));
+    });
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+  return () => { applyMode(mode, true); };
+}
+
 // Mount charts (every card triggers on scroll-in and auto-replays every 60s while visible)
 onVisible('card-race', initRace);
 onVisible('card-treemap', initTreemap);
@@ -2262,6 +2398,7 @@ onVisible('card-sunburst', initSunburst);
 onVisible('card-heatmap', initHeatmap);
 onVisible('card-funnel', initFunnel);
 onVisible('card-chord', initChord);
+onVisible('card-beeswarm', initBeeswarm);
 </script>
 </body>
 </html>

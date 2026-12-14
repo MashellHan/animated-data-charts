@@ -70,6 +70,8 @@ Live interactive demo: **https://mxhan.com/lib/animated-charts/**
     - Sequential top-to-bottom pouring trapezoid stages (`680ms` per stage, `210ms` stagger) with inline volume, total share, and right-aligned step conversion callouts.
 14. **Chord Diagram (`14`)**
     - Circular outer arcs illuminate sequentially, followed by quadratic Bézier collaboration ribbons and continuous orbital light pulses; hovering any outer node isolates its connected chords.
+15. **Animated Beeswarm (`15`)**
+    - Collision-packed swarm of 180 daily model samples (radius ∝ value) flying smoothly from radial scatter into single-axis or per-model stratified clusters with interactive mode toggle.
 
 ## Usage Workflow for Agents
 
