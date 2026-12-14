@@ -594,6 +594,23 @@ HTML = r"""<!DOCTYPE html>
       <div class="card-body"><svg class="svg-full" id="svg-linerace" viewBox="0 0 1240 320"></svg></div>
       <div class="card-foot"><span>发光平滑曲线随时间轴同步绘制 · 末端徽章实时防碰撞排位</span><div class="legend" id="l-linerace"></div></div>
     </section>
+
+    <!-- Row 6 (3-up): 10 Animated Radar + 11 Zoomable Sunburst + 12 Calendar Heatmap -->
+    <section class="card span-4" id="card-radar">
+      <div class="card-head">
+        <div>
+          <div class="card-kicker"><span class="card-num">10</span>多维能力形态 · Animated Radar</div>
+          <h2 class="card-title">模型六维能力动态雷达图</h2>
+        </div>
+        <div class="card-metric-wrap">
+          <div class="card-metric" id="m-radar">—</div>
+          <div class="card-sub" id="s-radar">阶段演化 · 发光面积变形</div>
+        </div>
+      </div>
+      <div class="card-ctrl" id="c-radar"></div>
+      <div class="card-body"><svg class="svg-third" id="svg-radar" viewBox="0 0 640 320"></svg></div>
+      <div class="card-foot"><span>三阶段平滑膨胀变形 · 顶点脉冲与悬停指标明细</span></div>
+    </section>
   </main>
 </div>
 
@@ -1613,6 +1630,126 @@ function initLineRace() {
   return () => { t = 0; playing = true; btn.textContent = '❚❚ 暂停'; sl.value = '0'; lastTs = 0; };
 }
 
+// ============================================================================
+// 10. ANIMATED RADAR (Third Width 640x320, Morphing Polygons + Vertex Pulse)
+// ============================================================================
+function initRadar() {
+  const svg = document.getElementById('svg-radar');
+  const ctrl = document.getElementById('c-radar');
+  const mEl = document.getElementById('m-radar');
+  const sEl = document.getElementById('s-radar');
+
+  const DIMS = ['吞吐量', '缓存命中', '峰值爆发', '稳定性', 'PR 协同', '响应速度'];
+  const PHASES = [
+    { label: '阶段 1 (D1-10)', s: 0, e: 10 },
+    { label: '阶段 2 (D11-20)', s: 10, e: 20 },
+    { label: '阶段 3 (D21-30)', s: 20, e: 30 },
+  ];
+  const TOP3 = MODELS.slice(0, 3);
+  const scoresByPhase = PHASES.map((ph, pi) => {
+    const slice = DAILY.slice(ph.s, ph.e);
+    const maxSum = Math.max(...TOP3.map(m => slice.reduce((a, d) => a + d.models[m], 0)), 1);
+    return TOP3.map((m, mi) => {
+      const vals = slice.map(d => d.models[m]);
+      const sum = vals.reduce((a, b) => a + b, 0);
+      const peak = Math.max(...vals);
+      const mean = sum / vals.length;
+      const variance = vals.reduce((a, v) => a + Math.pow(v - mean, 2), 0) / vals.length;
+      const stab = Math.max(0.35, 1 - Math.sqrt(variance) / (mean + 1) * 0.45);
+      const cacheR = slice.reduce((a, d) => a + d.cache / (d.cache + d.newTok), 0) / slice.length;
+      const prR = 0.58 + 0.16 * ((mi + pi) % 3);
+      const spd = 0.62 + 0.14 * ((2 - mi + pi) % 3);
+      return [
+        0.28 + 0.70 * (sum / maxSum),
+        Math.min(0.98, cacheR * (0.92 + mi * 0.04)),
+        Math.min(0.98, 0.32 + 0.65 * (peak / (maxSum / slice.length * 1.45))),
+        Math.min(0.96, stab),
+        Math.min(0.96, prR),
+        Math.min(0.96, spd),
+      ];
+    });
+  });
+
+  let phaseIdx = 0, auto = true, hold = 0, lastTs = 0;
+  ctrl.innerHTML = `<button class="play-btn" id="rd-auto">❚❚ 自动</button>` +
+    PHASES.map((p, i) => `<button class="sec-btn ${i===0?'active':''}" id="rd-p${i}">阶段 ${i+1}</button>`).join('');
+  const aBtn = document.getElementById('rd-auto');
+  const setActive = idx => PHASES.forEach((_, i) => document.getElementById(`rd-p${i}`).classList.toggle('active', i === idx));
+  aBtn.onclick = () => { auto = !auto; aBtn.textContent = auto ? '❚❚ 自动' : '▶ 自动'; };
+  PHASES.forEach((_, i) => {
+    document.getElementById(`rd-p${i}`).onclick = () => { phaseIdx = i; hold = 0; setActive(i); };
+  });
+
+  addDefs(svg, 'rd');
+  const cx = 310, cy = 162, R = 112;
+  const ang = i => -Math.PI / 2 + (i / DIMS.length) * Math.PI * 2;
+  const pt = (i, r) => [cx + Math.cos(ang(i)) * r, cy + Math.sin(ang(i)) * r];
+
+  const gGrid = el('g', {}, svg), gPolys = el('g', {}, svg), gDots = el('g', {}, svg);
+  [0.25, 0.5, 0.75, 1].forEach(lvl => {
+    const pts = DIMS.map((_, i) => pt(i, R * lvl).map(n => n.toFixed(1)).join(',')).join(' ');
+    el('polygon', { points: pts, fill: lvl === 1 ? 'rgba(108,155,242,0.04)' : 'none', stroke: 'rgba(148,173,224,0.16)', 'stroke-dasharray': lvl === 1 ? '' : '3 4' }, gGrid);
+  });
+  DIMS.forEach((d, i) => {
+    const [x2, y2] = pt(i, R);
+    el('line', { x1: cx, y1: cy, x2: x2.toFixed(1), y2: y2.toFixed(1), stroke: 'rgba(148,173,224,0.16)' }, gGrid);
+    const [lx, ly] = pt(i, R + 22);
+    el('text', { x: lx.toFixed(1), y: (ly + 4).toFixed(1), fill: '#b8c8ee', 'font-size': 11.5, 'font-weight': 600, 'text-anchor': 'middle' }, gGrid).textContent = d;
+  });
+
+  const cur = TOP3.map(() => DIMS.map(() => 0.05));
+  const polys = TOP3.map((m, mi) => {
+    const c = MCOLOR[m];
+    const poly = el('polygon', { fill: c.solid, 'fill-opacity': 0.22, stroke: c.from, 'stroke-width': 2.4, filter: 'url(#rd-glow)', style: 'cursor:pointer' }, gPolys);
+    const dots = DIMS.map(() => el('circle', { r: 4, fill: '#fff', stroke: c.solid, 'stroke-width': 2 }, gDots));
+    poly.addEventListener('mousemove', e => {
+      const vals = scoresByPhase[phaseIdx][mi];
+      showTip(e, `${m} · ${PHASES[phaseIdx].label}`, c.solid, DIMS.map((dn, di) => [dn, Math.round(vals[di] * 100) + ' 分']));
+    });
+    poly.addEventListener('mouseleave', hideTip);
+    return { m, c, poly, dots };
+  });
+
+  // Compact legend on right
+  TOP3.forEach((m, i) => {
+    const y = 34 + i * 24;
+    el('rect', { x: 472, y: y - 8, width: 10, height: 10, rx: 3, fill: MCOLOR[m].solid }, svg);
+    el('text', { x: 488, y: y + 1, fill: '#d6e1ff', 'font-size': 11.5, 'font-weight': 600 }, svg).textContent = m.split(' ')[0];
+  });
+
+  function loop(ts) {
+    if (!lastTs) lastTs = ts;
+    const dt = Math.min(0.05, (ts - lastTs) / 1000); lastTs = ts;
+    if (auto) {
+      hold += dt;
+      if (hold >= 2.8) { hold = 0; phaseIdx = (phaseIdx + 1) % PHASES.length; setActive(phaseIdx); }
+    }
+    const pulse = 3.6 + Math.sin(ts * 0.005) * 0.9;
+    let bestScore = 0, bestModel = TOP3[0];
+    polys.forEach((p, mi) => {
+      const target = scoresByPhase[phaseIdx][mi];
+      let sum = 0;
+      const pts = DIMS.map((_, di) => {
+        cur[mi][di] += (target[di] - cur[mi][di]) * Math.min(1, dt * 6.5);
+        sum += cur[mi][di];
+        const [x, y] = pt(di, R * cur[mi][di]);
+        p.dots[di].setAttribute('cx', x.toFixed(1));
+        p.dots[di].setAttribute('cy', y.toFixed(1));
+        p.dots[di].setAttribute('r', pulse.toFixed(2));
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      });
+      p.poly.setAttribute('points', pts.join(' '));
+      const avg = sum / DIMS.length;
+      if (avg > bestScore) { bestScore = avg; bestModel = p.m; }
+    });
+    mEl.textContent = `${Math.round(bestScore * 100)} pts`;
+    sEl.textContent = `${PHASES[phaseIdx].label} · ${bestModel.split(' ')[0]} 综合领先`;
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+  return () => { phaseIdx = 0; hold = 0; auto = true; aBtn.textContent = '❚❚ 自动'; setActive(0); cur.forEach(r => r.fill(0.05)); };
+}
+
 // Mount charts (every card triggers on scroll-in and auto-replays every 60s while visible)
 onVisible('card-race', initRace);
 onVisible('card-treemap', initTreemap);
@@ -1623,6 +1760,7 @@ onVisible('card-bubble', initBubble);
 onVisible('card-stream', initStream);
 onVisible('card-waterfall', initWaterfall);
 onVisible('card-linerace', initLineRace);
+onVisible('card-radar', initRadar);
 </script>
 </body>
 </html>

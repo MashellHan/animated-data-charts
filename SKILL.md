@@ -60,6 +60,8 @@ Live interactive demo: **https://mxhan.com/lib/animated-charts/**
    - Calm staggered cascade (`0.82s` per bar, `230ms` stagger). Starting total grows upward; deduction steps cascade downward from the previous level; dashed connector lines illuminate sequentially; final summary column closes the balance.
 9. **Line Chart Race (`09`)**
    - Multi-series glowing curves drawing left-to-right across the timeline (`~3.1 days/sec`) with adaptive Y-axis scaling, luminous tip nodes, and collision-free floating right-side rank badges that dynamically overtake.
+10. **Animated Radar (`10`)**
+    - Multi-axis glowing translucent polygons morphing smoothly across phases (`2.8s` dwell) with pulsing vertex nodes, manual phase tabs, and hover score breakdown.
 
 ## Usage Workflow for Agents
 
