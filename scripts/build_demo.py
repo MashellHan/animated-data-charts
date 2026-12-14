@@ -627,6 +627,22 @@ HTML = r"""<!DOCTYPE html>
       <div class="card-body"><svg class="svg-third" id="svg-sunburst" viewBox="0 0 640 320"></svg></div>
       <div class="card-foot"><span>Personal / Enterprise → 8 大仓库 → PR / Commit 径向展开</span></div>
     </section>
+
+    <section class="card span-4" id="card-heatmap">
+      <div class="card-head">
+        <div>
+          <div class="card-kicker"><span class="card-num">12</span>时间强度波浪 · Calendar Heatmap</div>
+          <h2 class="card-title">30 天活跃热力矩阵</h2>
+        </div>
+        <div class="card-metric-wrap">
+          <div class="card-metric" id="m-heatmap">—</div>
+          <div class="card-sub" id="s-heatmap">按周日历波浪依次点亮</div>
+        </div>
+      </div>
+      <div class="card-ctrl" id="c-heatmap"></div>
+      <div class="card-body"><svg class="svg-third" id="svg-heatmap" viewBox="0 0 640 320"></svg></div>
+      <div class="card-foot"><span>支持 Token / PR / Commit 三维热力切换 · 悬停查看当日明细</span></div>
+    </section>
   </main>
 </div>
 
@@ -1887,6 +1903,115 @@ function initSunburst() {
   return () => { focus = root; stack = []; reveal = 0; updCtrl(); };
 }
 
+// ============================================================================
+// 12. ANIMATED CALENDAR HEATMAP (Third Width 640x320, Wave Reveal + Metric Switch)
+// ============================================================================
+function initHeatmap() {
+  const svg = document.getElementById('svg-heatmap');
+  const ctrl = document.getElementById('c-heatmap');
+  const mEl = document.getElementById('m-heatmap');
+  const sEl = document.getElementById('s-heatmap');
+
+  let metric = 'tok', t0 = performance.now(), hmRunning = false;
+  ctrl.innerHTML = `<button class="sec-btn active" id="hm-tok">Token</button>` +
+    `<button class="sec-btn" id="hm-pr">PR</button>` +
+    `<button class="sec-btn" id="hm-com">Commit</button>`;
+
+  const getVal = d => metric === 'tok' ? (d.cache + d.newTok) : metric === 'pr' ? (d.wPr + d.pPr) : (d.wC + d.pC);
+  const fmtVal = v => metric === 'tok' ? fmtTok(v) : fmtInt(v);
+
+  const DOW = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  const pL = 56, pT = 36, cw = 72, ch = 36, gap = 7;
+  const gGrid = el('g', {}, svg), gCells = el('g', {}, svg);
+
+  DOW.forEach((lbl, i) => {
+    el('text', { x: pL + i * (cw + gap) + cw / 2, y: pT - 12, fill: '#8ea0c6', 'font-size': 11, 'font-weight': 600, 'text-anchor': 'middle' }, gGrid).textContent = lbl;
+  });
+  for (let w = 0; w < 5; w++) {
+    el('text', { x: pL - 10, y: pT + w * (ch + gap) + ch / 2 + 4, fill: '#7584a8', 'font-size': 11, 'text-anchor': 'end' }, gGrid).textContent = `W${w + 1}`;
+  }
+
+  const cells = DAILY.map((d, idx) => {
+    const col = idx % 7, row = Math.floor(idx / 7);
+    const x = pL + col * (cw + gap), y = pT + row * (ch + gap);
+    const g = el('g', { style: 'cursor:pointer' }, gCells);
+    const rect = el('rect', { x, y, width: cw, height: ch, rx: 8, fill: '#182442', stroke: 'rgba(255,255,255,0.14)', 'stroke-width': 1, opacity: 0 }, g);
+    const dTxt = el('text', { x: x + 8, y: y + 14, fill: 'rgba(255,255,255,0.72)', 'font-size': 9.5, 'font-weight': 600, opacity: 0 }, g);
+    dTxt.textContent = shortDay(d.day);
+    const vTxt = el('text', { x: x + cw - 8, y: y + ch - 8, fill: '#fff', 'font-size': 10.5, 'font-weight': 700, 'text-anchor': 'end', opacity: 0 }, g);
+    g.addEventListener('mousemove', e => {
+      showTip(e, `日期 ${d.day}`, '#6c9bf2', [
+        ['Token', fmtTok(d.cache + d.newTok)],
+        ['PR', fmtInt(d.wPr + d.pPr)],
+        ['Commit', fmtInt(d.wC + d.pC)],
+      ]);
+    });
+    g.addEventListener('mouseleave', hideTip);
+    return { d, idx, col, row, x, y, rect, dTxt, vTxt };
+  });
+
+  // Color ramp legend
+  const ramps = {
+    tok: ['#172546', '#28498a', '#4876d4', '#72a3ff', '#e89352'],
+    pr:  ['#1c1d3d', '#3f327d', '#6e4bc2', '#a774e8', '#e56189'],
+    com: ['#162b36', '#235266', '#3d7d91', '#6ba0b2', '#72a3ff'],
+  };
+  el('text', { x: pL, y: 286, fill: '#7584a8', 'font-size': 10.5 }, svg).textContent = '低强度';
+  const legRects = Array.from({ length: 5 }, (_, i) =>
+    el('rect', { x: pL + 44 + i * 24, y: 276, width: 18, height: 12, rx: 4, fill: ramps.tok[i] }, svg)
+  );
+  el('text', { x: pL + 170, y: 286, fill: '#7584a8', 'font-size': 10.5 }, svg).textContent = '高强度';
+
+  function colorFor(ratio) {
+    const pal = ramps[metric];
+    const idx = Math.min(pal.length - 1, Math.floor(ratio * pal.length));
+    return pal[idx];
+  }
+
+  function applyMetric() {
+    const vals = DAILY.map(getVal);
+    const maxV = Math.max(...vals, 1);
+    const peakIdx = vals.indexOf(maxV);
+    mEl.textContent = fmtVal(maxV);
+    sEl.textContent = `单日峰值 (${shortDay(DAILY[peakIdx].day)}) · ${metric.toUpperCase()}`;
+    ramps[metric].forEach((c, i) => legRects[i].setAttribute('fill', c));
+    cells.forEach((c, i) => {
+      const ratio = vals[i] / maxV;
+      c.targetColor = colorFor(ratio);
+      c.vTxt.textContent = fmtVal(vals[i]);
+    });
+    t0 = performance.now();
+    if (!hmRunning) { hmRunning = true; requestAnimationFrame(loop); }
+  }
+
+  function loop(ts) {
+    let any = false;
+    cells.forEach(c => {
+      const delay = (c.row * 4 + c.col) * 45;
+      const p = Math.min(1, Math.max(0, (ts - t0 - delay) / 420));
+      const e = 1 - Math.pow(1 - p, 3);
+      const sc = 0.72 + 0.28 * e;
+      const cx = c.x + cw / 2, cy = c.y + ch / 2;
+      c.rect.setAttribute('transform', `translate(${cx} ${cy}) scale(${sc.toFixed(3)}) translate(${-cx} ${-cy})`);
+      c.rect.setAttribute('fill', c.targetColor);
+      c.rect.setAttribute('opacity', e.toFixed(2));
+      c.dTxt.setAttribute('opacity', e.toFixed(2));
+      c.vTxt.setAttribute('opacity', e.toFixed(2));
+      if (p < 1) any = true;
+    });
+    if (any) requestAnimationFrame(loop);
+    else hmRunning = false;
+  }
+
+  const setAct = id => ['hm-tok', 'hm-pr', 'hm-com'].forEach(k => document.getElementById(k).classList.toggle('active', k === id));
+  document.getElementById('hm-tok').onclick = () => { metric = 'tok'; setAct('hm-tok'); applyMetric(); };
+  document.getElementById('hm-pr').onclick  = () => { metric = 'pr';  setAct('hm-pr');  applyMetric(); };
+  document.getElementById('hm-com').onclick = () => { metric = 'com'; setAct('hm-com'); applyMetric(); };
+
+  applyMetric();
+  return () => { applyMetric(); };
+}
+
 // Mount charts (every card triggers on scroll-in and auto-replays every 60s while visible)
 onVisible('card-race', initRace);
 onVisible('card-treemap', initTreemap);
@@ -1899,6 +2024,7 @@ onVisible('card-waterfall', initWaterfall);
 onVisible('card-linerace', initLineRace);
 onVisible('card-radar', initRadar);
 onVisible('card-sunburst', initSunburst);
+onVisible('card-heatmap', initHeatmap);
 </script>
 </body>
 </html>
