@@ -348,7 +348,6 @@
 
   <!-- Expanded 8-Chart Bento Grid -->
   <main class="bento">
-    <!-- Row 1 (Full): 01 Bar Chart Race -->
     <section class="card span-12" id="card-race">
       <div class="card-head">
         <div>
@@ -365,7 +364,6 @@
       <div class="card-foot"><span>GPT-6.2 早期领跑 → Gemini 4 中期反超 → Claude 4.5 末段冲刺</span><div class="legend" id="l-race"></div></div>
     </section>
 
-    <!-- Row 2 (3-up): 02 Treemap + 03 Chart Morph + 04 Unit Chart -->
     <section class="card span-6" id="card-treemap">
       <div class="card-head">
         <div>
@@ -398,23 +396,6 @@
       <div class="card-foot"><span>默认开启自动循环变形 · 极坐标↔直角坐标逐顶点插值</span></div>
     </section>
 
-    <section class="card span-6" id="card-unit">
-      <div class="card-head">
-        <div>
-          <div class="card-kicker"><span class="card-num">04</span>颗粒度数量对比 · Unit Chart</div>
-          <h2 class="card-title">PR 产出单位矩阵图</h2>
-        </div>
-        <div class="card-metric-wrap">
-          <div class="card-metric" id="m-unit">—</div>
-          <div class="card-sub" id="s-unit">每格 = 5 PR · 弹簧飞入与阵型重排</div>
-        </div>
-      </div>
-      <div class="card-ctrl" id="c-unit"></div>
-      <div class="card-body"><svg class="svg-half" id="svg-unit" viewBox="0 0 640 320"></svg></div>
-      <div class="card-foot"><span>按仓库 / Personal-Enterprise / 波浪矩阵实时重排</span></div>
-    </section>
-
-    <!-- Row 3 (Full): 05 Sankey Diagram -->
     <section class="card span-12" id="card-sankey">
       <div class="card-head">
         <div>
@@ -431,7 +412,6 @@
       <div class="card-foot"><span>源节点 → 第一级流带 → 中列节点 → 第二级流带 → 目标节点 · 完成后保留发光粒子流动</span><div class="legend" id="l-sankey"></div></div>
     </section>
 
-    <!-- Row 4 (3-up): 06 Animated Bubble + 07 Streamgraph + 08 Waterfall Chart -->
     <section class="card span-6" id="card-bubble">
       <div class="card-head">
         <div>
@@ -464,6 +444,22 @@
       <div class="card-foot"><span>Silhouette 居中基线 · 连续浮点插值扫描线</span></div>
     </section>
 
+    <section class="card span-6" id="card-unit">
+      <div class="card-head">
+        <div>
+          <div class="card-kicker"><span class="card-num">04</span>颗粒度数量对比 · Unit Chart</div>
+          <h2 class="card-title">PR 产出单位矩阵图</h2>
+        </div>
+        <div class="card-metric-wrap">
+          <div class="card-metric" id="m-unit">—</div>
+          <div class="card-sub" id="s-unit">每格 = 5 PR · 弹簧飞入与阵型重排</div>
+        </div>
+      </div>
+      <div class="card-ctrl" id="c-unit"></div>
+      <div class="card-body"><svg class="svg-half" id="svg-unit" viewBox="0 0 640 320"></svg></div>
+      <div class="card-foot"><span>按仓库 / Personal-Enterprise / 波浪矩阵实时重排</span></div>
+    </section>
+
     <section class="card span-6" id="card-waterfall">
       <div class="card-head">
         <div>
@@ -480,7 +476,6 @@
       <div class="card-foot"><span>从总算力池出发，逐级阶梯从容展开各模型扣减与净新增</span></div>
     </section>
 
-    <!-- Row 5 (Full): 09 Line Chart Race -->
     <section class="card span-12" id="card-linerace">
       <div class="card-head">
         <div>
@@ -497,7 +492,6 @@
       <div class="card-foot"><span>发光平滑曲线随时间轴同步绘制 · 末端徽章实时防碰撞排位</span><div class="legend" id="l-linerace"></div></div>
     </section>
 
-    <!-- Row 6 (3-up): 10 Animated Radar + 11 Zoomable Sunburst + 12 Calendar Heatmap -->
     <section class="card span-6" id="card-radar">
       <div class="card-head">
         <div>
@@ -546,7 +540,6 @@
       <div class="card-foot"><span>支持 Token / PR / Commit 三维热力切换 · 悬停查看当日明细</span></div>
     </section>
 
-    <!-- Row 7 (3-up): 13 Animated Funnel + 14 Chord Diagram + 15 Animated Beeswarm -->
     <section class="card span-6" id="card-funnel">
       <div class="card-head">
         <div>
@@ -595,7 +588,6 @@
       <div class="card-foot"><span>180 颗模型日样本经碰撞排斥自动成簇 · 切换分组平滑飞散重组</span></div>
     </section>
 
-    <!-- Row 8 (Full): 16 Bump / Slope Chart -->
     <section class="card span-12" id="card-bump">
       <div class="card-head">
         <div>
