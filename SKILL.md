@@ -1,6 +1,6 @@
 ---
 name: animated-data-charts
-description: "Use when building rich, cinematic 60fps animated data visualizations and interactive motion dashboards: Bar Chart Race, live/drill-down Treemap, Chart Morph (donut ↔ bar), Unit Chart, staged Sankey Diagram with particles, Animated Bubble Chart, Streamgraph, and Waterfall Chart."
+description: "Use when building rich, cinematic 60fps animated data visualizations and interactive motion dashboards with 16 built-in zero-dependency SVG charts: Bar Chart Race, Treemap, Chart Morph, Unit Chart, Sankey Diagram, Animated Bubble, Streamgraph, Waterfall, Line Chart Race, Animated Radar, Zoomable Sunburst, Calendar Heatmap, Animated Funnel, Chord Diagram, Beeswarm, and Bump Chart."
 ---
 
 # Animated Data Charts — Agent Skill
@@ -12,8 +12,7 @@ Live interactive demo: **https://mxhan.com/lib/animated-charts/**
 ## Core Visual & Motion Principles
 
 1. **Expanded Bento Layout (No Single-Tab Hiding)**
-   - Default to a **single-page expanded bento dashboard** (`max-width: 1500px`) using a 12-column grid.
-   - Mix full-width (`span-12`) hero time-series/flow charts with high-density **3-column (`span-4`)** comparison/distribution rows and compact card heights (`245px–300px`) so more charts fit above the fold. Collapse to 2 columns below `1180px` and 1 column below `780px`.
+   - Default to a **single-page expanded bento dashboard** (`max-width: 1680px`) using a 12-column grid with **at most 2 cards per row** (`span-12` hero charts + `span-6` comparison/distribution charts) and generous chart heights (`375px–390px`) so every chart stays crisp and readable. Collapse to 1 column below `1020px`.
    - Use `IntersectionObserver` (`threshold: 0.16`) so each chart plays its entrance choreography cleanly when scrolled into view.
 
 2. **Dark Glassmorphic Aesthetic**
@@ -33,7 +32,7 @@ Live interactive demo: **https://mxhan.com/lib/animated-charts/**
    - Pure SVG + `requestAnimationFrame` interpolation (zero CDN or external chart-lib dependencies, works in offline/sandboxed Mini Apps).
    - **No "Replay" buttons + 60s Auto-Replay**: keep controls minimal (`▶ 运行 / ❚❚ 暂停`, timeline scrubber, mode toggles). When a timeline ends, return the play button to `▶ 运行 / ▶ 播放`; every visible chart automatically replays once every `60s` so dashboards stay alive without manual clicking.
 
-## 8 Built-in Animated Chart Specifications
+## 16 Built-in Animated Chart Specifications
 
 1. **Bar Chart Race (`01`)**
    - Smooth horizontal bar growth + Y-axis rank-swap interpolation (`s.y += (ty - s.y) * 0.2`) with rank index, tinted icon badge, gradient bar with top sheen, right-aligned live counter, and adaptive X-axis ticks.
