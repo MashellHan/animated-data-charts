@@ -7,13 +7,13 @@ description: "Use when building rich, cinematic 60fps animated data visualizatio
 
 Build zero-dependency, 60fps, dark-glassmorphic interactive motion dashboards from a single dataset.
 
-Live interactive demo: **https://mxhan.com/charts/**
+Live interactive demo: **https://mxhan.com/lib/animated-charts/**
 
 ## Core Visual & Motion Principles
 
 1. **Expanded Bento Layout (No Single-Tab Hiding)**
-   - Default to a **single-page expanded bento dashboard** (`max-width: 1420px`) using a 12-column grid.
-   - Mix full-width (`span-12`) hero time-series/flow charts (e.g., Bar Chart Race, Sankey Diagram) with side-by-side (`span-6`) comparison/distribution charts. Collapse gracefully to 1 column below `980px`.
+   - Default to a **single-page expanded bento dashboard** (`max-width: 1500px`) using a 12-column grid.
+   - Mix full-width (`span-12`) hero time-series/flow charts with high-density **3-column (`span-4`)** comparison/distribution rows and compact card heights (`245px–300px`) so more charts fit above the fold. Collapse to 2 columns below `1180px` and 1 column below `780px`.
    - Use `IntersectionObserver` (`threshold: 0.16`) so each chart plays its entrance choreography cleanly when scrolled into view.
 
 2. **Dark Glassmorphic Aesthetic**
@@ -31,7 +31,7 @@ Live interactive demo: **https://mxhan.com/charts/**
 
 3. **60fps Physics & Clean Controls**
    - Pure SVG + `requestAnimationFrame` interpolation (zero CDN or external chart-lib dependencies, works in offline/sandboxed Mini Apps).
-   - **No "Replay" buttons**: keep controls minimal (`▶ 运行 / ❚❚ 暂停`, timeline scrubber, mode toggles). When a timeline ends, return the play button to `▶ 运行 / ▶ 播放`.
+   - **No "Replay" buttons + 60s Auto-Replay**: keep controls minimal (`▶ 运行 / ❚❚ 暂停`, timeline scrubber, mode toggles). When a timeline ends, return the play button to `▶ 运行 / ▶ 播放`; every visible chart automatically replays once every `60s` so dashboards stay alive without manual clicking.
 
 ## 8 Built-in Animated Chart Specifications
 
