@@ -692,6 +692,23 @@ HTML = r"""<!DOCTYPE html>
       <div class="card-body"><svg class="svg-third" id="svg-beeswarm" viewBox="0 0 640 320"></svg></div>
       <div class="card-foot"><span>180 颗模型日样本经碰撞排斥自动成簇 · 切换分组平滑飞散重组</span></div>
     </section>
+
+    <!-- Row 8 (Full): 16 Bump / Slope Chart -->
+    <section class="card span-12" id="card-bump">
+      <div class="card-head">
+        <div>
+          <div class="card-kicker"><span class="card-num">16</span>名次丝带起伏 · Bump / Slope Chart</div>
+          <h2 class="card-title">周度模型排名动态坡度图</h2>
+        </div>
+        <div class="card-metric-wrap">
+          <div class="card-metric" id="m-bump">—</div>
+          <div class="card-sub" id="s-bump">5 周排名跃迁 · 悬停高亮单条轨迹</div>
+        </div>
+      </div>
+      <div class="card-ctrl" id="c-bump"></div>
+      <div class="card-body"><svg class="svg-full" id="svg-bump" viewBox="0 0 1240 320"></svg></div>
+      <div class="card-foot"><span>左→右丝滑描边展开 · 直观呈现“早期领跑 / 中期反超 / 末段冲刺”</span><div class="legend" id="l-bump"></div></div>
+    </section>
   </main>
 </div>
 
@@ -2383,6 +2400,121 @@ function initBeeswarm() {
   return () => { applyMode(mode, true); };
 }
 
+// ============================================================================
+// 16. ANIMATED BUMP / SLOPE CHART (Full Width 1240x320, Smooth Rank Ribbons)
+// ============================================================================
+function initBump() {
+  const svg = document.getElementById('svg-bump');
+  const ctrl = document.getElementById('c-bump');
+  const mEl = document.getElementById('m-bump');
+  const sEl = document.getElementById('s-bump');
+  const leg = document.getElementById('l-bump');
+
+  // 5 6-day windows across 30 days
+  const WIN = [
+    { label: 'W1 (D1-6)', s: 0, e: 6 },
+    { label: 'W2 (D7-12)', s: 6, e: 12 },
+    { label: 'W3 (D13-18)', s: 12, e: 18 },
+    { label: 'W4 (D19-24)', s: 18, e: 24 },
+    { label: 'W5 (D25-30)', s: 24, e: 30 },
+  ];
+  const ranks = {};
+  MODELS.forEach(m => ranks[m] = []);
+  const winTotals = WIN.map(w => {
+    const sl = DAILY.slice(w.s, w.e);
+    const items = MODELS.map(m => ({ m, val: sl.reduce((a, d) => a + d.models[m], 0) })).sort((a, b) => b.val - a.val);
+    items.forEach((it, idx) => ranks[it.m].push({ rank: idx + 1, val: it.val }));
+    return items;
+  });
+
+  // Biggest climber
+  let bestClimb = { m: MODELS[0], diff: -99 };
+  MODELS.forEach(m => {
+    const diff = ranks[m][0].rank - ranks[m][WIN.length - 1].rank;
+    if (diff > bestClimb.diff) bestClimb = { m, diff };
+  });
+  mEl.textContent = `${bestClimb.m.split(' ')[0]} +${bestClimb.diff}`;
+  sEl.textContent = `最大跃升：#${ranks[bestClimb.m][0].rank} → #${ranks[bestClimb.m][WIN.length - 1].rank}`;
+  ctrl.innerHTML = `<span class="ctrl-note">悬停任意模型丝带或圆点可高亮完整 5 周排位起伏</span>`;
+  leg.innerHTML = MODELS.map(m => `<span class="leg-item"><span class="leg-dot" style="background:${MCOLOR[m].solid}"></span>${m}</span>`).join('');
+
+  addDefs(svg, 'bp');
+  const pL = 138, pR = 148, pT = 36, pB = 38, W = 1240 - pL - pR, H = 320 - pT - pB;
+  const xAt = wi => pL + (wi / (WIN.length - 1)) * W;
+  const yAt = r => pT + ((r - 1) / (MODELS.length - 1)) * H;
+
+  const gGrid = el('g', {}, svg);
+  WIN.forEach((w, wi) => {
+    const x = xAt(wi);
+    el('line', { x1: x, y1: pT - 10, x2: x, y2: pT + H + 10, stroke: 'rgba(148,173,224,0.12)', 'stroke-dasharray': '3 4' }, gGrid);
+    el('text', { x, y: pT + H + 28, fill: '#9ba8c7', 'font-size': 11.5, 'font-weight': 600, 'text-anchor': 'middle' }, gGrid).textContent = w.label;
+  });
+  for (let r = 1; r <= MODELS.length; r++) {
+    el('text', { x: 24, y: yAt(r) + 4, fill: '#647396', 'font-size': 11, 'font-weight': 700 }, gGrid).textContent = `#${r}`;
+  }
+
+  const cp = el('clipPath', { id: 'bp-cp' }, svg.querySelector('defs'));
+  const cr = el('rect', { x: pL - 20, y: 0, width: 0, height: 320 }, cp);
+  const gRib = el('g', { 'clip-path': 'url(#bp-cp)' }, svg);
+  const gEnd = el('g', {}, svg);
+
+  let activeM = null;
+  const items = MODELS.map(m => {
+    const c = MCOLOR[m], arr = ranks[m];
+    let d = `M${xAt(0).toFixed(1)},${yAt(arr[0].rank).toFixed(1)}`;
+    for (let i = 1; i < arr.length; i++) {
+      const x0 = xAt(i - 1), y0 = yAt(arr[i - 1].rank), x1 = xAt(i), y1 = yAt(arr[i].rank);
+      const mx = (x0 + x1) / 2;
+      d += ` C${mx.toFixed(1)},${y0.toFixed(1)} ${mx.toFixed(1)},${y1.toFixed(1)} ${x1.toFixed(1)},${y1.toFixed(1)}`;
+    }
+    const g = el('g', { style: 'cursor:pointer;transition:opacity 0.18s' }, gRib);
+    const glow = el('path', { d, fill: 'none', stroke: c.solid, 'stroke-width': 11, 'stroke-opacity': 0.22, 'stroke-linecap': 'round' }, g);
+    const line = el('path', { d, fill: 'none', stroke: `url(#bp-g-${c.id})`, 'stroke-width': 4.8, 'stroke-linecap': 'round' }, g);
+    arr.forEach((pt, wi) => {
+      const cx0 = xAt(wi), cy0 = yAt(pt.rank);
+      const dot = el('circle', { cx: cx0, cy: cy0, r: 7, fill: '#0b1020', stroke: c.from, 'stroke-width': 3 }, g);
+      el('text', { x: cx0, y: cy0 + 3.5, fill: '#fff', 'font-size': 9.5, 'font-weight': 700, 'text-anchor': 'middle', 'pointer-events': 'none' }, g).textContent = pt.rank;
+      dot.addEventListener('mousemove', e => showTip(e, `${m} · ${WIN[wi].label}`, c.solid, [['当周排名', `#${pt.rank}`], ['窗口算力', fmtTok(pt.val)]]));
+      dot.addEventListener('mouseleave', hideTip);
+    });
+    const lLbl = el('text', { x: pL - 16, y: yAt(arr[0].rank) + 4, fill: '#dbe6ff', 'font-size': 11.5, 'font-weight': 600, 'text-anchor': 'end', opacity: 0 }, gEnd);
+    lLbl.textContent = m.split(' ')[0];
+    const rLbl = el('text', { x: pL + W + 16, y: yAt(arr[arr.length - 1].rank) + 4, fill: '#fff', 'font-size': 11.5, 'font-weight': 700, opacity: 0 }, gEnd);
+    rLbl.textContent = `#${arr[arr.length - 1].rank} ${m.split(' ')[0]}`;
+
+    const setHi = name => {
+      activeM = name;
+      items.forEach(it => {
+        const op = !activeM || it.m === activeM ? '1' : '0.16';
+        it.g.setAttribute('opacity', op);
+        it.lLbl.setAttribute('opacity', op);
+        it.rLbl.setAttribute('opacity', op);
+      });
+    };
+    g.addEventListener('mouseenter', () => setHi(m));
+    g.addEventListener('mouseleave', () => { setHi(null); hideTip(); });
+    return { m, g, lLbl, rLbl };
+  });
+
+  let rev = 0, lastTs = 0;
+  function loop(ts) {
+    if (!lastTs) lastTs = ts;
+    const dt = Math.min(0.05, (ts - lastTs) / 1000); lastTs = ts;
+    if (rev < 1) {
+      rev = Math.min(1, rev + dt / 2.2);
+      const e = -(Math.cos(Math.PI * rev) - 1) / 2;
+      cr.setAttribute('width', ((W + 40) * e).toFixed(1));
+      items.forEach(it => {
+        it.lLbl.setAttribute('opacity', Math.min(1, rev * 4).toFixed(2));
+        it.rLbl.setAttribute('opacity', rev > 0.8 ? ((rev - 0.8) / 0.2).toFixed(2) : '0');
+      });
+    }
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+  return () => { rev = 0; lastTs = 0; activeM = null; };
+}
+
 // Mount charts (every card triggers on scroll-in and auto-replays every 60s while visible)
 onVisible('card-race', initRace);
 onVisible('card-treemap', initTreemap);
@@ -2399,6 +2531,7 @@ onVisible('card-heatmap', initHeatmap);
 onVisible('card-funnel', initFunnel);
 onVisible('card-chord', initChord);
 onVisible('card-beeswarm', initBeeswarm);
+onVisible('card-bump', initBump);
 </script>
 </body>
 </html>
