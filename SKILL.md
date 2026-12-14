@@ -66,6 +66,8 @@ Live interactive demo: **https://mxhan.com/lib/animated-charts/**
     - Concentric radial hierarchy sweeping smoothly (`1.15s` `easeOutCubic`) on entry; click any inner/middle sector to drill down with breadcrumb trail and click center hub to step back up.
 12. **Animated Calendar Heatmap (`12`)**
     - 30-day weekly intensity grid lighting up in a diagonal wave (`45ms` stagger, scale pop-in) with live metric switches (Token / PR / Commit) and adaptive multi-stop color ramps.
+13. **Animated Funnel (`13`)**
+    - Sequential top-to-bottom pouring trapezoid stages (`680ms` per stage, `210ms` stagger) with inline volume, total share, and right-aligned step conversion callouts.
 
 ## Usage Workflow for Agents
 
