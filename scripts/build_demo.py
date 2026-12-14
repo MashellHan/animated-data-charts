@@ -150,6 +150,21 @@ HTML = r"""<!DOCTYPE html>
     --svg-node-bg: #0b1020;
     --svg-scan: #eef3ff;
     --svg-sep: rgba(8, 13, 26, 0.7);
+    --svg-shadow-color: #020614;
+    --svg-shadow-op: 0.45;
+    /* Dark Mode Series Palette (original luminous jewel tones) */
+    --c0-from: #e89352; --c0-to: #a5562a; --c0-solid: #e58d4e;
+    --c1-from: #72a3ff; --c1-to: #3660ba; --c1-solid: #6c9bf2;
+    --c2-from: #ae7bf0; --c2-to: #6a3cb0; --c2-solid: #a774e8;
+    --c3-from: #e56189; --c3-to: #9a3153; --c3-solid: #e05c83;
+    --c4-from: #cf7d69; --c4-to: #874638; --c4-solid: #c97763;
+    --c5-from: #6ba0b2; --c5-to: #3b6474; --c5-solid: #668f9e;
+    --c6-from: #9587a3; --c6-to: #5a4e68; --c6-solid: #8d8099;
+    --c7-from: #7d83eb; --c7-to: #484da6; --c7-solid: #777de3;
+    /* Heatmap Ramps (Dark) */
+    --hm-tok-0: #172546; --hm-tok-1: #28498a; --hm-tok-2: #4876d4; --hm-tok-3: #72a3ff; --hm-tok-4: #e89352;
+    --hm-pr-0:  #1c1d3d; --hm-pr-1:  #3f327d; --hm-pr-2:  #6e4bc2; --hm-pr-3:  #a774e8; --hm-pr-4:  #e56189;
+    --hm-com-0: #162b36; --hm-com-1: #235266; --hm-com-2: #3d7d91; --hm-com-3: #6ba0b2; --hm-com-4: #72a3ff;
   }
   html[data-theme="light"] {
     --bg-0: #eef3fb;
@@ -194,14 +209,29 @@ HTML = r"""<!DOCTYPE html>
     --svg-ink-2: #334155;
     --svg-ink-3: #475569;
     --svg-axis: #64748b;
-    --svg-grid: rgba(15, 23, 42, 0.10);
-    --svg-grid-strong: rgba(15, 23, 42, 0.24);
-    --svg-row-bg: rgba(15, 23, 42, 0.032);
-    --svg-track: rgba(15, 23, 42, 0.06);
+    --svg-grid: rgba(15, 23, 42, 0.085);
+    --svg-grid-strong: rgba(15, 23, 42, 0.2);
+    --svg-row-bg: rgba(15, 23, 42, 0.025);
+    --svg-track: rgba(15, 23, 42, 0.055);
     --svg-badge-bg: rgba(255, 255, 255, 0.94);
     --svg-node-bg: #ffffff;
     --svg-scan: #1e293b;
-    --svg-sep: rgba(255, 255, 255, 0.85);
+    --svg-sep: rgba(255, 255, 255, 0.9);
+    --svg-shadow-color: #334155;
+    --svg-shadow-op: 0.12;
+    /* Light Mode Series Palette (clean, airy, refined daylight tones — zero muddy dark stops) */
+    --c0-from: #fb923c; --c0-to: #ea7828; --c0-solid: #f97316;
+    --c1-from: #60a5fa; --c1-to: #3b82f6; --c1-solid: #3b82f6;
+    --c2-from: #a78bfa; --c2-to: #7c5ce6; --c2-solid: #8b5cf6;
+    --c3-from: #fb7185; --c3-to: #e14d6d; --c3-solid: #f43f5e;
+    --c4-from: #f59e7a; --c4-to: #dc724f; --c4-solid: #e87a54;
+    --c5-from: #38bdf8; --c5-to: #0ea5a4; --c5-solid: #0ea5a4;
+    --c6-from: #a78ba8; --c6-to: #836a8a; --c6-solid: #937698;
+    --c7-from: #818cf8; --c7-to: #5c66e0; --c7-solid: #6366f1;
+    /* Heatmap Ramps (Light) */
+    --hm-tok-0: #cbd5e1; --hm-tok-1: #93c5fd; --hm-tok-2: #60a5fa; --hm-tok-3: #3b82f6; --hm-tok-4: #f97316;
+    --hm-pr-0:  #d8d2ea; --hm-pr-1:  #c4b5fd; --hm-pr-2:  #a78bfa; --hm-pr-3:  #8b5cf6; --hm-pr-4:  #f43f5e;
+    --hm-com-0: #cbdce2; --hm-com-1: #7dd3fc; --hm-com-2: #38bdf8; --hm-com-3: #0ea5a4; --hm-com-4: #3b82f6;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body {
@@ -830,14 +860,14 @@ HTML = r"""<!DOCTYPE html>
 const RAW = __DATA_JSON__;
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const PALETTE = [
-  { id: 'c0', from: '#e89352', to: '#a5562a', solid: '#e58d4e', icon: '⚡' },
-  { id: 'c1', from: '#72a3ff', to: '#3660ba', solid: '#6c9bf2', icon: '◈' },
-  { id: 'c2', from: '#ae7bf0', to: '#6a3cb0', solid: '#a774e8', icon: '✦' },
-  { id: 'c3', from: '#e56189', to: '#9a3153', solid: '#e05c83', icon: '▲' },
-  { id: 'c4', from: '#cf7d69', to: '#874638', solid: '#c97763', icon: '●' },
-  { id: 'c5', from: '#6ba0b2', to: '#3b6474', solid: '#668f9e', icon: '◆' },
-  { id: 'c6', from: '#9587a3', to: '#5a4e68', solid: '#8d8099', icon: '■' },
-  { id: 'c7', from: '#7d83eb', to: '#484da6', solid: '#777de3', icon: '★' }
+  { id: 'c0', from: 'var(--c0-from)', to: 'var(--c0-to)', solid: 'var(--c0-solid)', icon: '⚡' },
+  { id: 'c1', from: 'var(--c1-from)', to: 'var(--c1-to)', solid: 'var(--c1-solid)', icon: '◈' },
+  { id: 'c2', from: 'var(--c2-from)', to: 'var(--c2-to)', solid: 'var(--c2-solid)', icon: '✦' },
+  { id: 'c3', from: 'var(--c3-from)', to: 'var(--c3-to)', solid: 'var(--c3-solid)', icon: '▲' },
+  { id: 'c4', from: 'var(--c4-from)', to: 'var(--c4-to)', solid: 'var(--c4-solid)', icon: '●' },
+  { id: 'c5', from: 'var(--c5-from)', to: 'var(--c5-to)', solid: 'var(--c5-solid)', icon: '◆' },
+  { id: 'c6', from: 'var(--c6-from)', to: 'var(--c6-to)', solid: 'var(--c6-solid)', icon: '■' },
+  { id: 'c7', from: 'var(--c7-from)', to: 'var(--c7-to)', solid: 'var(--c7-solid)', icon: '★' }
 ];
 
 const MODELS = RAW.models;
@@ -899,7 +929,7 @@ function addDefs(svg, prefix) {
     el('stop', { offset: '100%', 'stop-color': p.to, 'stop-opacity': '0.84' }, dg);
   });
   const flt = el('filter', { id: `${prefix}-glow`, x: '-12%', y: '-22%', width: '124%', height: '144%' }, defs);
-  el('feDropShadow', { dx: '0', dy: '4', stdDeviation: '4.5', 'flood-color': '#020614', 'flood-opacity': '0.45' }, flt);
+  el('feDropShadow', { dx: '0', dy: '4', stdDeviation: '4.5', 'flood-color': 'var(--svg-shadow-color)', 'flood-opacity': 'var(--svg-shadow-op)' }, flt);
   return defs;
 }
 
@@ -2171,11 +2201,11 @@ function initHeatmap() {
     return { d, idx, col, row, x, y, rect, dTxt, vTxt };
   });
 
-  // Color ramp legend
+  // Color ramp legend (theme-aware CSS vars)
   const ramps = {
-    tok: ['#172546', '#28498a', '#4876d4', '#72a3ff', '#e89352'],
-    pr:  ['#1c1d3d', '#3f327d', '#6e4bc2', '#a774e8', '#e56189'],
-    com: ['#162b36', '#235266', '#3d7d91', '#6ba0b2', '#72a3ff'],
+    tok: ['var(--hm-tok-0)', 'var(--hm-tok-1)', 'var(--hm-tok-2)', 'var(--hm-tok-3)', 'var(--hm-tok-4)'],
+    pr:  ['var(--hm-pr-0)',  'var(--hm-pr-1)',  'var(--hm-pr-2)',  'var(--hm-pr-3)',  'var(--hm-pr-4)'],
+    com: ['var(--hm-com-0)', 'var(--hm-com-1)', 'var(--hm-com-2)', 'var(--hm-com-3)', 'var(--hm-com-4)'],
   };
   el('text', { x: pL, y: 286, fill: 'var(--svg-axis)', 'font-size': 10.5 }, svg).textContent = '低强度';
   const legRects = Array.from({ length: 5 }, (_, i) =>
