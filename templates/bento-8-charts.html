@@ -57,6 +57,21 @@
     --svg-node-bg: #0b1020;
     --svg-scan: #eef3ff;
     --svg-sep: rgba(8, 13, 26, 0.7);
+    --svg-shadow-color: #020614;
+    --svg-shadow-op: 0.45;
+    /* Dark Mode Series Palette (original luminous jewel tones) */
+    --c0-from: #e89352; --c0-to: #a5562a; --c0-solid: #e58d4e;
+    --c1-from: #72a3ff; --c1-to: #3660ba; --c1-solid: #6c9bf2;
+    --c2-from: #ae7bf0; --c2-to: #6a3cb0; --c2-solid: #a774e8;
+    --c3-from: #e56189; --c3-to: #9a3153; --c3-solid: #e05c83;
+    --c4-from: #cf7d69; --c4-to: #874638; --c4-solid: #c97763;
+    --c5-from: #6ba0b2; --c5-to: #3b6474; --c5-solid: #668f9e;
+    --c6-from: #9587a3; --c6-to: #5a4e68; --c6-solid: #8d8099;
+    --c7-from: #7d83eb; --c7-to: #484da6; --c7-solid: #777de3;
+    /* Heatmap Ramps (Dark) */
+    --hm-tok-0: #172546; --hm-tok-1: #28498a; --hm-tok-2: #4876d4; --hm-tok-3: #72a3ff; --hm-tok-4: #e89352;
+    --hm-pr-0:  #1c1d3d; --hm-pr-1:  #3f327d; --hm-pr-2:  #6e4bc2; --hm-pr-3:  #a774e8; --hm-pr-4:  #e56189;
+    --hm-com-0: #162b36; --hm-com-1: #235266; --hm-com-2: #3d7d91; --hm-com-3: #6ba0b2; --hm-com-4: #72a3ff;
   }
   html[data-theme="light"] {
     --bg-0: #eef3fb;
@@ -101,14 +116,29 @@
     --svg-ink-2: #334155;
     --svg-ink-3: #475569;
     --svg-axis: #64748b;
-    --svg-grid: rgba(15, 23, 42, 0.10);
-    --svg-grid-strong: rgba(15, 23, 42, 0.24);
-    --svg-row-bg: rgba(15, 23, 42, 0.032);
-    --svg-track: rgba(15, 23, 42, 0.06);
+    --svg-grid: rgba(15, 23, 42, 0.085);
+    --svg-grid-strong: rgba(15, 23, 42, 0.2);
+    --svg-row-bg: rgba(15, 23, 42, 0.025);
+    --svg-track: rgba(15, 23, 42, 0.055);
     --svg-badge-bg: rgba(255, 255, 255, 0.94);
     --svg-node-bg: #ffffff;
     --svg-scan: #1e293b;
-    --svg-sep: rgba(255, 255, 255, 0.85);
+    --svg-sep: rgba(255, 255, 255, 0.9);
+    --svg-shadow-color: #334155;
+    --svg-shadow-op: 0.12;
+    /* Light Mode Series Palette (clean, airy, refined daylight tones — zero muddy dark stops) */
+    --c0-from: #fb923c; --c0-to: #ea7828; --c0-solid: #f97316;
+    --c1-from: #60a5fa; --c1-to: #3b82f6; --c1-solid: #3b82f6;
+    --c2-from: #a78bfa; --c2-to: #7c5ce6; --c2-solid: #8b5cf6;
+    --c3-from: #fb7185; --c3-to: #e14d6d; --c3-solid: #f43f5e;
+    --c4-from: #f59e7a; --c4-to: #dc724f; --c4-solid: #e87a54;
+    --c5-from: #38bdf8; --c5-to: #0ea5a4; --c5-solid: #0ea5a4;
+    --c6-from: #a78ba8; --c6-to: #836a8a; --c6-solid: #937698;
+    --c7-from: #818cf8; --c7-to: #5c66e0; --c7-solid: #6366f1;
+    /* Heatmap Ramps (Light) */
+    --hm-tok-0: #cbd5e1; --hm-tok-1: #93c5fd; --hm-tok-2: #60a5fa; --hm-tok-3: #3b82f6; --hm-tok-4: #f97316;
+    --hm-pr-0:  #d8d2ea; --hm-pr-1:  #c4b5fd; --hm-pr-2:  #a78bfa; --hm-pr-3:  #8b5cf6; --hm-pr-4:  #f43f5e;
+    --hm-com-0: #cbdce2; --hm-com-1: #7dd3fc; --hm-com-2: #38bdf8; --hm-com-3: #0ea5a4; --hm-com-4: #3b82f6;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body {
@@ -737,14 +767,14 @@
 const RAW = {"meta":"Mock 演示数据（含阶段反超 & 帕累托偏置）· 30 天","models":["Gemini 4 Neon","GPT-6.2 Sol","Claude 4.5 Opus","DeepSeek R2","Qwen 3 Coder","Llama 4 405B"],"daily":[{"day":"2026-11-15","wPr":19,"pPr":38,"wC":28,"pC":82,"cache":2995476897,"newTok":487635774,"models":{"Gemini 4 Neon":266000000,"GPT-6.2 Sol":1782499999,"Claude 4.5 Opus":165600000,"DeepSeek R2":520000000,"Qwen 3 Coder":486000000,"Llama 4 405B":263012672}},{"day":"2026-11-16","wPr":18,"pPr":47,"wC":26,"pC":111,"cache":3064677075,"newTok":492482628,"models":{"Gemini 4 Neon":303586962,"GPT-6.2 Sol":1714817550,"Claude 4.5 Opus":191111020,"DeepSeek R2":600238086,"Qwen 3 Coder":476053685,"Llama 4 405B":271352400}},{"day":"2026-11-17","wPr":16,"pPr":55,"wC":23,"pC":139,"cache":2963049097,"newTok":469968235,"models":{"Gemini 4 Neon":331971325,"GPT-6.2 Sol":1535413629,"Claude 4.5 Opus":204623809,"DeepSeek R2":670746938,"Qwen 3 Coder":447785045,"Llama 4 405B":242476586}},{"day":"2026-11-18","wPr":12,"pPr":61,"wC":17,"pC":159,"cache":2743966679,"newTok":429514226,"models":{"Gemini 4 Neon":344203606,"GPT-6.2 Sol":1306959188,"Claude 4.5 Opus":199783090,"DeepSeek R2":722977034,"Qwen 3 Coder":405657077,"Llama 4 405B":193900910}},{"day":"2026-11-19","wPr":9,"pPr":64,"wC":13,"pC":167,"cache":2501104161,"newTok":386317044,"models":{"Gemini 4 Neon":337288918,"GPT-6.2 Sol":1109259935,"Claude 4.5 Opus":178865530,"DeepSeek R2":750595236,"Qwen 3 Coder":356320860,"Llama 4 405B":155090726}},{"day":"2026-11-20","wPr":1,"pPr":27,"wC":1,"pC":68,"cache":977993030,"newTok":149040464,"models":{"Gemini 4 Neon":131426490,"GPT-6.2 Sol":424778721,"Claude 4.5 Opus":63717773,"DeepSeek R2":315106138,"Qwen 3 Coder":129177509,"Llama 4 405B":62826863}},{"day":"2026-11-21","wPr":1,"pPr":25,"wC":1,"pC":59,"cache":958584416,"newTok":144110867,"models":{"Gemini 4 Neon":116366799,"GPT-6.2 Sol":439952567,"Claude 4.5 Opus":55055951,"DeepSeek R2":303236216,"Qwen 3 Coder":112177124,"Llama 4 405B":75906626}},{"day":"2026-11-22","wPr":5,"pPr":55,"wC":7,"pC":118,"cache":2360350963,"newTok":350010468,"models":{"Gemini 4 Neon":238498594,"GPT-6.2 Sol":1205023931,"Claude 4.5 Opus":126694876,"DeepSeek R2":669236940,"Qwen 3 Coder":241279985,"Llama 4 405B":229627105}},{"day":"2026-11-23","wPr":7,"pPr":47,"wC":10,"pC":91,"cache":3455103371,"newTok":505291798,"models":{"Gemini 4 Neon":1291666777,"GPT-6.2 Sol":1428905856,"Claude 4.5 Opus":140601841,"DeepSeek R2":598387227,"Qwen 3 Coder":234214858,"Llama 4 405B":266618610}},{"day":"2026-11-24","wPr":11,"pPr":38,"wC":16,"pC":68,"cache":3517734567,"newTok":507292162,"models":{"Gemini 4 Neon":1183510242,"GPT-6.2 Sol":1640943489,"Claude 4.5 Opus":166265830,"DeepSeek R2":518032704,"Qwen 3 Coder":247008439,"Llama 4 405B":269266025}},{"day":"2026-11-25","wPr":14,"pPr":29,"wC":20,"pC":49,"cache":3592099148,"newTok":510731703,"models":{"Gemini 4 Neon":1192627105,"GPT-6.2 Sol":1767065986,"Claude 4.5 Opus":191616669,"DeepSeek R2":437916724,"Qwen 3 Coder":277640903,"Llama 4 405B":235963464}},{"day":"2026-11-26","wPr":17,"pPr":21,"wC":25,"pC":35,"cache":2681412092,"newTok":375829924,"models":{"Gemini 4 Neon":1316785240,"GPT-6.2 Sol":659783725,"Claude 4.5 Opus":204731462,"DeepSeek R2":367753717,"Qwen 3 Coder":321276058,"Llama 4 405B":186911814}},{"day":"2026-11-27","wPr":2,"pPr":6,"wC":3,"pC":11,"cache":1171338369,"newTok":161817546,"models":{"Gemini 4 Neon":640746290,"GPT-6.2 Sol":256288595,"Claude 4.5 Opus":83765689,"DeepSeek R2":132741533,"Qwen 3 Coder":155830446,"Llama 4 405B":63783362}},{"day":"2026-11-28","wPr":2,"pPr":5,"wC":3,"pC":10,"cache":1467559413,"newTok":199795063,"models":{"Gemini 4 Neon":742521693,"GPT-6.2 Sol":222525885,"Claude 4.5 Opus":341025444,"DeepSeek R2":121412985,"Qwen 3 Coder":175993902,"Llama 4 405B":63874567}},{"day":"2026-11-29","wPr":17,"pPr":12,"wC":25,"pC":26,"cache":3575102778,"newTok":479569908,"models":{"Gemini 4 Neon":1984423433,"GPT-6.2 Sol":446703145,"Claude 4.5 Opus":688287165,"DeepSeek R2":290106088,"Qwen 3 Coder":457721300,"Llama 4 405B":187431555}},{"day":"2026-11-30","wPr":14,"pPr":16,"wC":20,"pC":38,"cache":3660445586,"newTok":483724705,"models":{"Gemini 4 Neon":2122119988,"GPT-6.2 Sol":389886112,"Claude 4.5 Opus":595702884,"DeepSeek R2":319009328,"Qwen 3 Coder":480981456,"Llama 4 405B":236470523}},{"day":"2026-12-01","wPr":11,"pPr":22,"wC":16,"pC":56,"cache":3743829277,"newTok":487310592,"models":{"Gemini 4 Neon":2147285540,"GPT-6.2 Sol":379220260,"Claude 4.5 Opus":577756337,"DeepSeek R2":372283606,"Qwen 3 Coder":485141299,"Llama 4 405B":269452827}},{"day":"2026-12-02","wPr":8,"pPr":29,"wC":12,"pC":76,"cache":3806523442,"newTok":487939886,"models":{"Gemini 4 Neon":2053758685,"GPT-6.2 Sol":418431480,"Claude 4.5 Opus":642888064,"DeepSeek R2":443469173,"Qwen 3 Coder":469544083,"Llama 4 405B":266371843}},{"day":"2026-12-03","wPr":6,"pPr":38,"wC":9,"pC":99,"cache":3825570051,"newTok":482838939,"models":{"Gemini 4 Neon":1864438057,"GPT-6.2 Sol":493822163,"Claude 4.5 Opus":760465597,"DeepSeek R2":523934452,"Qwen 3 Coder":436652265,"Llama 4 405B":229096456}},{"day":"2026-12-04","wPr":1,"pPr":27,"wC":1,"pC":68,"cache":1589871581,"newTok":197539773,"models":{"Gemini 4 Neon":682783899,"GPT-6.2 Sol":243203593,"Claude 4.5 Opus":367579961,"DeepSeek R2":253647517,"Qwen 3 Coder":164496670,"Llama 4 405B":75699714}},{"day":"2026-12-05","wPr":1,"pPr":31,"wC":1,"pC":73,"cache":1482145826,"newTok":181253128,"models":{"Gemini 4 Neon":586290455,"GPT-6.2 Sol":195973959,"Claude 4.5 Opus":391904338,"DeepSeek R2":282968642,"Qwen 3 Coder":143500138,"Llama 4 405B":62761422}},{"day":"2026-12-06","wPr":9,"pPr":79,"wC":13,"pC":169,"cache":4265345918,"newTok":513291580,"models":{"Gemini 4 Neon":1041454077,"GPT-6.2 Sol":482940631,"Claude 4.5 Opus":2079400889,"DeepSeek R2":724906010,"Qwen 3 Coder":294569629,"Llama 4 405B":155366262}},{"day":"2026-12-07","wPr":12,"pPr":82,"wC":17,"pC":159,"cache":4034945778,"newTok":477720152,"models":{"Gemini 4 Neon":991604058,"GPT-6.2 Sol":462617815,"Claude 4.5 Opus":1854969752,"DeepSeek R2":751231366,"Qwen 3 Coder":257802280,"Llama 4 405B":194440659}},{"day":"2026-12-08","wPr":15,"pPr":82,"wC":22,"pC":145,"cache":3813098783,"newTok":444066365,"models":{"Gemini 4 Neon":1043212618,"GPT-6.2 Sol":412735562,"Claude 4.5 Opus":1571575261,"DeepSeek R2":749518861,"Qwen 3 Coder":237169703,"Llama 4 405B":242953143}},{"day":"2026-12-09","wPr":18,"pPr":78,"wC":26,"pC":132,"cache":3700445783,"newTok":423802016,"models":{"Gemini 4 Neon":1183644182,"GPT-6.2 Sol":350719177,"Claude 4.5 Opus":1362502274,"DeepSeek R2":719976144,"Qwen 3 Coder":235929330,"Llama 4 405B":271476692}},{"day":"2026-12-10","wPr":19,"pPr":72,"wC":28,"pC":122,"cache":3762349508,"newTok":423652247,"models":{"Gemini 4 Neon":1378516205,"GPT-6.2 Sol":298232769,"Claude 4.5 Opus":1326081084,"DeepSeek R2":666185405,"Qwen 3 Coder":254276987,"Llama 4 405B":262709305}},{"day":"2026-12-11","wPr":2,"pPr":27,"wC":3,"pC":48,"cache":1678631730,"newTok":185800295,"models":{"Gemini 4 Neon":663649232,"GPT-6.2 Sol":114916766,"Claude 4.5 Opus":621365280,"DeepSeek R2":249760987,"Qwen 3 Coder":121512713,"Llama 4 405B":93227047}},{"day":"2026-12-12","wPr":2,"pPr":23,"wC":3,"pC":45,"cache":1817685843,"newTok":197718074,"models":{"Gemini 4 Neon":730417071,"GPT-6.2 Sol":119891473,"Claude 4.5 Opus":735191025,"DeepSeek R2":215921440,"Qwen 3 Coder":140916061,"Llama 4 405B":73066847}},{"day":"2026-12-13","wPr":13,"pPr":46,"wC":19,"pC":100,"cache":4630573005,"newTok":494870398,"models":{"Gemini 4 Neon":1816507688,"GPT-6.2 Sol":329628748,"Claude 4.5 Opus":2011660153,"DeepSeek R2":434243883,"Qwen 3 Coder":385578612,"Llama 4 405B":147824319}},{"day":"2026-12-14","wPr":10,"pPr":39,"wC":14,"pC":92,"cache":4778503690,"newTok":501610885,"models":{"Gemini 4 Neon":1793420511,"GPT-6.2 Sol":390699077,"Claude 4.5 Opus":2140208185,"DeepSeek R2":364787420,"Qwen 3 Coder":431604493,"Llama 4 405B":159394889}}],"repos":[{"name":"core-agent-runtime","prs":412,"commits":980,"category":"personal"},{"name":"motion-viz-studio","prs":328,"commits":645,"category":"personal"},{"name":"safety-policy-guard","prs":196,"commits":312,"category":"work"},{"name":"miniapps-kit","prs":164,"commits":410,"category":"personal"},{"name":"telemetry-pipeline","prs":118,"commits":225,"category":"work"},{"name":"cache-router-rs","prs":84,"commits":176,"category":"personal"},{"name":"voice-eval-bench","prs":56,"commits":112,"category":"personal"},{"name":"edge-auth-sdk","prs":42,"commits":88,"category":"work"}]};
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const PALETTE = [
-  { id: 'c0', from: '#e89352', to: '#a5562a', solid: '#e58d4e', icon: '⚡' },
-  { id: 'c1', from: '#72a3ff', to: '#3660ba', solid: '#6c9bf2', icon: '◈' },
-  { id: 'c2', from: '#ae7bf0', to: '#6a3cb0', solid: '#a774e8', icon: '✦' },
-  { id: 'c3', from: '#e56189', to: '#9a3153', solid: '#e05c83', icon: '▲' },
-  { id: 'c4', from: '#cf7d69', to: '#874638', solid: '#c97763', icon: '●' },
-  { id: 'c5', from: '#6ba0b2', to: '#3b6474', solid: '#668f9e', icon: '◆' },
-  { id: 'c6', from: '#9587a3', to: '#5a4e68', solid: '#8d8099', icon: '■' },
-  { id: 'c7', from: '#7d83eb', to: '#484da6', solid: '#777de3', icon: '★' }
+  { id: 'c0', from: 'var(--c0-from)', to: 'var(--c0-to)', solid: 'var(--c0-solid)', icon: '⚡' },
+  { id: 'c1', from: 'var(--c1-from)', to: 'var(--c1-to)', solid: 'var(--c1-solid)', icon: '◈' },
+  { id: 'c2', from: 'var(--c2-from)', to: 'var(--c2-to)', solid: 'var(--c2-solid)', icon: '✦' },
+  { id: 'c3', from: 'var(--c3-from)', to: 'var(--c3-to)', solid: 'var(--c3-solid)', icon: '▲' },
+  { id: 'c4', from: 'var(--c4-from)', to: 'var(--c4-to)', solid: 'var(--c4-solid)', icon: '●' },
+  { id: 'c5', from: 'var(--c5-from)', to: 'var(--c5-to)', solid: 'var(--c5-solid)', icon: '◆' },
+  { id: 'c6', from: 'var(--c6-from)', to: 'var(--c6-to)', solid: 'var(--c6-solid)', icon: '■' },
+  { id: 'c7', from: 'var(--c7-from)', to: 'var(--c7-to)', solid: 'var(--c7-solid)', icon: '★' }
 ];
 
 const MODELS = RAW.models;
@@ -806,7 +836,7 @@ function addDefs(svg, prefix) {
     el('stop', { offset: '100%', 'stop-color': p.to, 'stop-opacity': '0.84' }, dg);
   });
   const flt = el('filter', { id: `${prefix}-glow`, x: '-12%', y: '-22%', width: '124%', height: '144%' }, defs);
-  el('feDropShadow', { dx: '0', dy: '4', stdDeviation: '4.5', 'flood-color': '#020614', 'flood-opacity': '0.45' }, flt);
+  el('feDropShadow', { dx: '0', dy: '4', stdDeviation: '4.5', 'flood-color': 'var(--svg-shadow-color)', 'flood-opacity': 'var(--svg-shadow-op)' }, flt);
   return defs;
 }
 
@@ -2078,11 +2108,11 @@ function initHeatmap() {
     return { d, idx, col, row, x, y, rect, dTxt, vTxt };
   });
 
-  // Color ramp legend
+  // Color ramp legend (theme-aware CSS vars)
   const ramps = {
-    tok: ['#172546', '#28498a', '#4876d4', '#72a3ff', '#e89352'],
-    pr:  ['#1c1d3d', '#3f327d', '#6e4bc2', '#a774e8', '#e56189'],
-    com: ['#162b36', '#235266', '#3d7d91', '#6ba0b2', '#72a3ff'],
+    tok: ['var(--hm-tok-0)', 'var(--hm-tok-1)', 'var(--hm-tok-2)', 'var(--hm-tok-3)', 'var(--hm-tok-4)'],
+    pr:  ['var(--hm-pr-0)',  'var(--hm-pr-1)',  'var(--hm-pr-2)',  'var(--hm-pr-3)',  'var(--hm-pr-4)'],
+    com: ['var(--hm-com-0)', 'var(--hm-com-1)', 'var(--hm-com-2)', 'var(--hm-com-3)', 'var(--hm-com-4)'],
   };
   el('text', { x: pL, y: 286, fill: 'var(--svg-axis)', 'font-size': 10.5 }, svg).textContent = '低强度';
   const legRects = Array.from({ length: 5 }, (_, i) =>
