@@ -68,6 +68,8 @@ Live interactive demo: **https://mxhan.com/lib/animated-charts/**
     - 30-day weekly intensity grid lighting up in a diagonal wave (`45ms` stagger, scale pop-in) with live metric switches (Token / PR / Commit) and adaptive multi-stop color ramps.
 13. **Animated Funnel (`13`)**
     - Sequential top-to-bottom pouring trapezoid stages (`680ms` per stage, `210ms` stagger) with inline volume, total share, and right-aligned step conversion callouts.
+14. **Chord Diagram (`14`)**
+    - Circular outer arcs illuminate sequentially, followed by quadratic Bézier collaboration ribbons and continuous orbital light pulses; hovering any outer node isolates its connected chords.
 
 ## Usage Workflow for Agents
 

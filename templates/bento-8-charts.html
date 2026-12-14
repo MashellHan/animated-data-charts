@@ -567,6 +567,22 @@
       <div class="card-body"><svg class="svg-third" id="svg-funnel" viewBox="0 0 640 320"></svg></div>
       <div class="card-foot"><span>梯形转化层逐级从上向下灌注展开 · 实时标注步进转化率</span></div>
     </section>
+
+    <section class="card span-4" id="card-chord">
+      <div class="card-head">
+        <div>
+          <div class="card-kicker"><span class="card-num">14</span>环形协作关联 · Chord Diagram</div>
+          <h2 class="card-title">模型协同调用弦图</h2>
+        </div>
+        <div class="card-metric-wrap">
+          <div class="card-metric" id="m-chord">—</div>
+          <div class="card-sub" id="s-chord">悬停弧段高亮全连接</div>
+        </div>
+      </div>
+      <div class="card-ctrl" id="c-chord"></div>
+      <div class="card-body"><svg class="svg-third" id="svg-chord" viewBox="0 0 640 320"></svg></div>
+      <div class="card-foot"><span>环形节点按序点亮 → 贝塞尔弦带次第连结并伴随脉冲粒子</span></div>
+    </section>
   </main>
 </div>
 
@@ -2019,6 +2035,125 @@ function initFunnel() {
   return kick;
 }
 
+// ============================================================================
+// 14. CHORD DIAGRAM (Third Width 640x320, Ring Arcs + Quadratic Ribbons + Pulses)
+// ============================================================================
+function initChord() {
+  const svg = document.getElementById('svg-chord');
+  const ctrl = document.getElementById('c-chord');
+  const mEl = document.getElementById('m-chord');
+  const sEl = document.getElementById('s-chord');
+
+  // Biased collaboration matrix across the 6 models (in B tokens routed / handed off)
+  const M = [
+    [0, 14, 18, 8, 6, 3],
+    [12, 0, 11, 7, 5, 4],
+    [16, 10, 0, 9, 7, 3],
+    [7, 6, 8, 0, 6, 4],
+    [5, 4, 6, 5, 0, 3],
+    [3, 3, 2, 4, 3, 0],
+  ];
+  const K = MODELS.length;
+  const rowSums = M.map(r => r.reduce((a, b) => a + b, 0));
+  const totalFlow = rowSums.reduce((a, b) => a + b, 0);
+  mEl.textContent = `${totalFlow} Handoffs`;
+  sEl.textContent = `6 大模型跨任务协同矩阵`;
+  ctrl.innerHTML = `<span class="ctrl-note">悬停任意外环节点或弦带可聚焦该模型全部上下游协作</span>`;
+
+  addDefs(svg, 'ch');
+  const cx = 310, cy = 160, rOut = 114, rIn = 100, pad = 0.08;
+  const usable = Math.PI * 2 - K * pad;
+  let ang = -Math.PI / 2;
+  const arcs = MODELS.map((m, i) => {
+    const span = (rowSums[i] / totalFlow) * usable;
+    const a0 = ang, a1 = ang + span;
+    ang = a1 + pad;
+    return { i, m, col: MCOLOR[m], a0, a1, mid: (a0 + a1) / 2, cursor: a0, sum: rowSums[i] };
+  });
+
+  const gRib = el('g', {}, svg), gArc = el('g', {}, svg), gPts = el('g', {}, svg);
+  const ribbons = [], pulses = [];
+
+  for (let i = 0; i < K; i++) {
+    for (let j = i + 1; j < K; j++) {
+      const v = M[i][j] + M[j][i];
+      if (!v) continue;
+      const ai = arcs[i], aj = arcs[j];
+      const di = (v / (ai.sum * 2)) * (ai.a1 - ai.a0) * 1.4;
+      const dj = (v / (aj.sum * 2)) * (aj.a1 - aj.a0) * 1.4;
+      const sa0 = ai.cursor, sa1 = Math.min(ai.a1, ai.cursor + di); ai.cursor = sa1;
+      const ta0 = aj.cursor, ta1 = Math.min(aj.a1, aj.cursor + dj); aj.cursor = ta1;
+      const p = (a, r) => [cx + Math.cos(a) * r, cy + Math.sin(a) * r];
+      const [x0, y0] = p(sa0, rIn - 2), [x1, y1] = p(sa1, rIn - 2);
+      const [x2, y2] = p(ta0, rIn - 2), [x3, y3] = p(ta1, rIn - 2);
+      const d = `M${x0.toFixed(1)},${y0.toFixed(1)} A${rIn-2},${rIn-2} 0 0 1 ${x1.toFixed(1)},${y1.toFixed(1)} Q${cx},${cy} ${x2.toFixed(1)},${y2.toFixed(1)} A${rIn-2},${rIn-2} 0 0 1 ${x3.toFixed(1)},${y3.toFixed(1)} Q${cx},${cy} ${x0.toFixed(1)},${y0.toFixed(1)} Z`;
+      const path = el('path', { d, fill: ai.col.solid, 'fill-opacity': 0, stroke: ai.col.from, 'stroke-opacity': 0, 'stroke-width': 0.8, style: 'cursor:pointer;transition:fill-opacity 0.18s' }, gRib);
+      path.addEventListener('mousemove', e => showTip(e, `${ai.m.split(' ')[0]} ↔ ${aj.m.split(' ')[0]}`, ai.col.solid, [['双向协同次数', `${v} 次`], ['占比', ((v / totalFlow) * 100).toFixed(1) + '%']]));
+      path.addEventListener('mouseleave', hideTip);
+      ribbons.push({ i, j, path, idx: ribbons.length });
+
+      const [mx0, my0] = p((sa0 + sa1) / 2, rIn - 4), [mx1, my1] = p((ta0 + ta1) / 2, rIn - 4);
+      const dot = el('circle', { r: 2.3, fill: '#fff', 'fill-opacity': 0 }, gPts);
+      pulses.push({ dot, x0: mx0, y0: my0, x1: mx1, y1: my1, u: (ribbons.length * 0.17) % 1, sp: 0.22 + (v / 35) * 0.22 });
+    }
+  }
+
+  let hoverIdx = -1;
+  function applyHover() {
+    ribbons.forEach(r => {
+      const hi = hoverIdx < 0 || r.i === hoverIdx || r.j === hoverIdx;
+      r.path.setAttribute('fill-opacity', hi ? (hoverIdx < 0 ? '0.38' : '0.68') : '0.06');
+      r.path.setAttribute('stroke-opacity', hi ? '0.55' : '0.06');
+    });
+  }
+
+  const arcNodes = arcs.map((a, idx) => {
+    const p = (ang0, r) => [cx + Math.cos(ang0) * r, cy + Math.sin(ang0) * r];
+    const [x0, y0] = p(a.a0, rOut), [x1, y1] = p(a.a1, rOut), [x2, y2] = p(a.a1, rIn), [x3, y3] = p(a.a0, rIn);
+    const large = (a.a1 - a.a0) > Math.PI ? 1 : 0;
+    const d = `M${x0.toFixed(1)},${y0.toFixed(1)} A${rOut},${rOut} 0 ${large} 1 ${x1.toFixed(1)},${y1.toFixed(1)} L${x2.toFixed(1)},${y2.toFixed(1)} A${rIn},${rIn} 0 ${large} 0 ${x3.toFixed(1)},${y3.toFixed(1)} Z`;
+    const path = el('path', { d, fill: `url(#ch-dg-${a.col.id})`, stroke: 'rgba(255,255,255,0.28)', 'stroke-width': 1, opacity: 0, style: 'cursor:pointer' }, gArc);
+    const [lx, ly] = p(a.mid, rOut + 18);
+    const lbl = el('text', { x: lx.toFixed(1), y: (ly + 4).toFixed(1), fill: '#dbe6ff', 'font-size': 11, 'font-weight': 600, 'text-anchor': Math.cos(a.mid) >= 0 ? 'start' : 'end', opacity: 0 }, gArc);
+    lbl.textContent = a.m.split(' ')[0];
+    path.addEventListener('mouseenter', () => { hoverIdx = idx; applyHover(); });
+    path.addEventListener('mouseleave', () => { hoverIdx = -1; applyHover(); hideTip(); });
+    path.addEventListener('mousemove', e => showTip(e, a.m, a.col.solid, [['协同总连接', `${a.sum} 次`], ['份额', ((a.sum / totalFlow) * 100).toFixed(1) + '%']]));
+    return { path, lbl, delay: idx * 90 };
+  });
+
+  let start = performance.now(), lastTs = start;
+  function loop(ts) {
+    const dt = Math.min(0.05, (ts - lastTs) / 1000); lastTs = ts;
+    const elp = ts - start;
+    arcNodes.forEach(a => {
+      const p = Math.min(1, Math.max(0, (elp - a.delay) / 420));
+      a.path.setAttribute('opacity', p.toFixed(2));
+      a.lbl.setAttribute('opacity', p.toFixed(2));
+    });
+    if (hoverIdx < 0) {
+      ribbons.forEach(r => {
+        const p = Math.min(1, Math.max(0, (elp - 480 - r.idx * 55) / 520));
+        r.path.setAttribute('fill-opacity', (0.38 * p).toFixed(2));
+        r.path.setAttribute('stroke-opacity', (0.45 * p).toFixed(2));
+      });
+    }
+    const pulseReady = Math.min(1, Math.max(0, (elp - 1200) / 400));
+    pulses.forEach(pt => {
+      pt.u = (pt.u + dt * pt.sp) % 1;
+      const u = pt.u, omt = 1 - u;
+      const x = omt * omt * pt.x0 + 2 * omt * u * cx + u * u * pt.x1;
+      const y = omt * omt * pt.y0 + 2 * omt * u * cy + u * u * pt.y1;
+      pt.dot.setAttribute('cx', x.toFixed(1));
+      pt.dot.setAttribute('cy', y.toFixed(1));
+      pt.dot.setAttribute('fill-opacity', (0.8 * Math.sin(u * Math.PI) * pulseReady).toFixed(2));
+    });
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+  return () => { start = performance.now(); lastTs = start; hoverIdx = -1; };
+}
+
 // Mount charts (every card triggers on scroll-in and auto-replays every 60s while visible)
 onVisible('card-race', initRace);
 onVisible('card-treemap', initTreemap);
@@ -2033,6 +2168,7 @@ onVisible('card-radar', initRadar);
 onVisible('card-sunburst', initSunburst);
 onVisible('card-heatmap', initHeatmap);
 onVisible('card-funnel', initFunnel);
+onVisible('card-chord', initChord);
 </script>
 </body>
 </html>
