@@ -484,6 +484,23 @@
       <div class="card-body"><svg class="svg-third" id="svg-waterfall" viewBox="0 0 640 320"></svg></div>
       <div class="card-foot"><span>从总算力池出发，逐级阶梯从容展开各模型扣减与净新增</span></div>
     </section>
+
+    <!-- Row 5 (Full): 09 Line Chart Race -->
+    <section class="card span-12" id="card-linerace">
+      <div class="card-head">
+        <div>
+          <div class="card-kicker"><span class="card-num">09</span>曲线实时竞速 · Line Chart Race</div>
+          <h2 class="card-title">模型累计算力折线竞速</h2>
+        </div>
+        <div class="card-metric-wrap">
+          <div class="card-metric" id="m-linerace">—</div>
+          <div class="card-sub" id="s-linerace">截至 11-15 · 领跑曲线实时超车</div>
+        </div>
+      </div>
+      <div class="card-ctrl" id="c-linerace"></div>
+      <div class="card-body"><svg class="svg-full" id="svg-linerace" viewBox="0 0 1240 320"></svg></div>
+      <div class="card-foot"><span>发光平滑曲线随时间轴同步绘制 · 末端徽章实时防碰撞排位</span><div class="legend" id="l-linerace"></div></div>
+    </section>
   </main>
 </div>
 
@@ -1384,6 +1401,125 @@ function initWaterfall() {
   return kick;
 }
 
+// ============================================================================
+// 09. LINE CHART RACE (Full Width 1240x320, Glowing Curves + End Rank Badges)
+// ============================================================================
+function initLineRace() {
+  const svg = document.getElementById('svg-linerace');
+  const ctrl = document.getElementById('c-linerace');
+  const mEl = document.getElementById('m-linerace');
+  const sEl = document.getElementById('s-linerace');
+  const leg = document.getElementById('l-linerace');
+
+  let t = 0, playing = true, lastTs = 0;
+  ctrl.innerHTML = `<button class="play-btn" id="lr-play">❚❚ 暂停</button>
+    <div class="scrubber-wrap"><input class="scrubber" id="lr-sl" type="range" min="0" max="${N-1}" step="0.01" value="0" />
+    <div class="scrubber-ticks"><span>${shortDay(DAILY[0].day)}</span><span>${shortDay(DAILY[9].day)}</span><span>${shortDay(DAILY[19].day)}</span><span>${shortDay(DAILY[N-1].day)}</span></div></div>`;
+  const btn = document.getElementById('lr-play'), sl = document.getElementById('lr-sl');
+  btn.onclick = () => { if (t >= N - 1.02) t = 0; playing = !playing; btn.textContent = playing ? '❚❚ 暂停' : '▶ 运行'; };
+  sl.oninput = () => { t = parseFloat(sl.value); playing = false; btn.textContent = '▶ 运行'; draw(t); };
+  leg.innerHTML = MODELS.map(m => `<span class="leg-item"><span class="leg-dot" style="background:${MCOLOR[m].solid}"></span>${m}</span>`).join('');
+
+  addDefs(svg, 'lr');
+  const pL = 64, pR = 195, pT = 22, pB = 34, W = 1240 - pL - pR, H = 320 - pT - pB;
+  const gGrid = el('g', {}, svg), gLines = el('g', {}, svg), gBadges = el('g', {}, svg);
+
+  for (let i = 0; i <= 4; i++) {
+    const y = pT + (H / 4) * i;
+    el('line', { x1: pL, y1: y, x2: pL + W, y2: y, stroke: 'rgba(148,173,224,0.10)', 'stroke-dasharray': i === 4 ? '' : '3 5' }, gGrid);
+  }
+  const yTicks = Array.from({ length: 5 }, (_, i) =>
+    el('text', { x: pL - 10, y: pT + (H / 4) * i + 4, fill: '#7584a8', 'font-size': 11, 'text-anchor': 'end' }, gGrid)
+  );
+  [0, 7, 14, 21, N - 1].forEach(i => {
+    const x = pL + (i / (N - 1)) * W;
+    el('line', { x1: x, y1: pT, x2: x, y2: pT + H, stroke: 'rgba(148,173,224,0.06)' }, gGrid);
+    el('text', { x, y: pT + H + 20, fill: '#7584a8', 'font-size': 11, 'text-anchor': 'middle' }, gGrid).textContent = shortDay(DAILY[i].day);
+  });
+
+  const series = {};
+  MODELS.forEach(m => {
+    const c = MCOLOR[m];
+    const glow = el('path', { fill: 'none', stroke: c.solid, 'stroke-width': 6.5, 'stroke-opacity': 0.22, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, gLines);
+    const path = el('path', { fill: 'none', stroke: c.from, 'stroke-width': 2.8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', style: 'cursor:pointer' }, gLines);
+    const dot = el('circle', { r: 5, fill: '#fff', stroke: c.solid, 'stroke-width': 2.6, filter: 'url(#lr-glow)' }, gBadges);
+    const bg = el('rect', { width: 174, height: 22, rx: 6, fill: 'rgba(12,19,36,0.88)', stroke: c.solid, 'stroke-opacity': 0.5, 'stroke-width': 1 }, gBadges);
+    const tx = el('text', { fill: '#eef3ff', 'font-size': 11, 'font-weight': 600 }, gBadges);
+    path.addEventListener('mousemove', e => {
+      const idx = Math.min(N - 1, Math.round(t));
+      showTip(e, m, c.solid, [['日期', CUM[idx].day], ['累计 Token', fmtTok(CUM[idx].models[m])], ['当日 Token', fmtTok(DAILY[idx].models[m])]]);
+    });
+    path.addEventListener('mouseleave', hideTip);
+    series[m] = { glow, path, dot, bg, tx, badgeY: pT + H * 0.5, col: c };
+  });
+
+  function draw(tf) {
+    const i0 = Math.floor(tf), i1 = Math.min(N - 1, i0 + 1), fr = tf - i0;
+    const curVals = MODELS.map(m => {
+      const v0 = CUM[i0].models[m], v1 = CUM[i1].models[m];
+      return { m, val: v0 + (v1 - v0) * fr };
+    }).sort((a, b) => b.val - a.val);
+    const maxV = Math.max(curVals[0].val * 1.14, 1e9);
+    for (let i = 0; i <= 4; i++) {
+      yTicks[i].textContent = i === 4 ? '0' : fmtTok(maxV * (1 - i / 4));
+    }
+    const xAt = idx => pL + (idx / (N - 1)) * W;
+    const yAt = v => pT + H - (v / maxV) * H;
+    const endX = xAt(tf);
+
+    const targets = [];
+    curVals.forEach((item, rank) => {
+      const s = series[item.m];
+      const pts = [];
+      for (let k = 0; k <= i0; k++) pts.push([xAt(k), yAt(CUM[k].models[item.m])]);
+      if (fr > 0.001 && i1 > i0) pts.push([endX, yAt(item.val)]);
+      const d = pts.map((p, k) => `${k ? 'L' : 'M'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
+      s.glow.setAttribute('d', d);
+      s.path.setAttribute('d', d);
+      const ey = yAt(item.val);
+      s.dot.setAttribute('cx', endX.toFixed(1));
+      s.dot.setAttribute('cy', ey.toFixed(1));
+      targets.push({ item, rank, ey });
+    });
+
+    // Collision-free right-side rank badges
+    targets.sort((a, b) => a.ey - b.ey);
+    let prevY = pT - 10;
+    targets.forEach(tg => {
+      const minGap = 25;
+      const desired = Math.max(pT + 2, Math.min(pT + H - 20, tg.ey - 11));
+      const placed = Math.max(desired, prevY + minGap);
+      prevY = placed;
+      const s = series[tg.item.m];
+      s.badgeY += (placed - s.badgeY) * 0.25;
+      const bx = Math.min(pL + W + 10, endX + 10);
+      s.bg.setAttribute('x', bx.toFixed(1));
+      s.bg.setAttribute('y', s.badgeY.toFixed(1));
+      s.tx.setAttribute('x', (bx + 8).toFixed(1));
+      s.tx.setAttribute('y', (s.badgeY + 14.5).toFixed(1));
+      s.tx.textContent = `#${tg.rank + 1} ${tg.item.m.split(' ')[0]} · ${fmtTok(tg.item.val)}`;
+    });
+
+    mEl.textContent = `${curVals[0].m.split(' ')[0]} ${fmtTok(curVals[0].val)}`;
+    sEl.textContent = `截至 ${shortDay(CUM[i0].day)} · #1 领跑折线`;
+  }
+
+  function loop(ts) {
+    if (!lastTs) lastTs = ts;
+    const dt = Math.min(0.05, (ts - lastTs) / 1000); lastTs = ts;
+    if (playing) {
+      t += dt * 3.1;
+      if (t >= N - 1) { t = N - 1; playing = false; btn.textContent = '▶ 运行'; }
+      sl.value = t.toFixed(2);
+    }
+    draw(t);
+    requestAnimationFrame(loop);
+  }
+  draw(0);
+  requestAnimationFrame(loop);
+  return () => { t = 0; playing = true; btn.textContent = '❚❚ 暂停'; sl.value = '0'; lastTs = 0; };
+}
+
 // Mount charts (every card triggers on scroll-in and auto-replays every 60s while visible)
 onVisible('card-race', initRace);
 onVisible('card-treemap', initTreemap);
@@ -1393,6 +1529,7 @@ onVisible('card-sankey', initSankey);
 onVisible('card-bubble', initBubble);
 onVisible('card-stream', initStream);
 onVisible('card-waterfall', initWaterfall);
+onVisible('card-linerace', initLineRace);
 </script>
 </body>
 </html>

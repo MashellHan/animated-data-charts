@@ -58,6 +58,8 @@ Live interactive demo: **https://mxhan.com/lib/animated-charts/**
    - Centered Silhouette baseline with Catmull-Rom smooth ribbons. Reveal unhurriedly over **`2.5s`** using **continuous floating-point sub-pixel interpolation** for both the vertical scrubber line and top metric (never snap to discrete integer dates during reveal).
 8. **Waterfall Chart (`08`)**
    - Calm staggered cascade (`0.82s` per bar, `230ms` stagger). Starting total grows upward; deduction steps cascade downward from the previous level; dashed connector lines illuminate sequentially; final summary column closes the balance.
+9. **Line Chart Race (`09`)**
+   - Multi-series glowing curves drawing left-to-right across the timeline (`~3.1 days/sec`) with adaptive Y-axis scaling, luminous tip nodes, and collision-free floating right-side rank badges that dynamically overtake.
 
 ## Usage Workflow for Agents
 
