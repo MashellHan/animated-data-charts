@@ -96,7 +96,8 @@ HTML = r"""<!DOCTYPE html>
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Activities · 8 种高级动态图表全景模板</title>
+<title>Animated Data Charts · 60fps Motion Gallery</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230e172e'/%3E%3Cstop offset='100%25' stop-color='%231b2b52'/%3E%3C/linearGradient%3E%3ClinearGradient id='b1' x1='0' y1='1' x2='0' y2='0'%3E%3Cstop offset='0%25' stop-color='%233b65bd'/%3E%3Cstop offset='100%25' stop-color='%2372a3ff'/%3E%3C/linearGradient%3E%3ClinearGradient id='b2' x1='0' y1='1' x2='0' y2='0'%3E%3Cstop offset='0%25' stop-color='%236a3cb0'/%3E%3Cstop offset='100%25' stop-color='%23ae7bf0'/%3E%3C/linearGradient%3E%3ClinearGradient id='b3' x1='0' y1='1' x2='0' y2='0'%3E%3Cstop offset='0%25' stop-color='%23a5562a'/%3E%3Cstop offset='100%25' stop-color='%23e89352'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='15' fill='url(%23bg)' stroke='%236c9bf2' stroke-opacity='0.35' stroke-width='2'/%3E%3Crect x='12' y='34' width='10' height='18' rx='3' fill='url(%23b1)'/%3E%3Crect x='27' y='22' width='10' height='30' rx='3' fill='url(%23b2)'/%3E%3Crect x='42' y='12' width='10' height='40' rx='3' fill='url(%23b3)'/%3E%3Cpath d='M17 28 L32 17 L47 10' fill='none' stroke='%23ffffff' stroke-opacity='0.75' stroke-width='2.2' stroke-linecap='round'/%3E%3Ccircle cx='47' cy='10' r='2.6' fill='%23fff'/%3E%3C/svg%3E" />
 <style>
   :root {
     --bg-0: #080d1a;
@@ -122,11 +123,11 @@ HTML = r"""<!DOCTYPE html>
     overflow-x: hidden;
   }
 
-  /* Widened viewport (+30% over 1080px -> 1420px) */
+  /* Widened viewport for 1/2/3-column bento density */
   .page {
-    max-width: 1420px;
+    max-width: 1500px;
     margin: 0 auto;
-    padding: 18px 20px 36px;
+    padding: 14px 18px 32px;
   }
 
   /* Top Hero Header */
@@ -160,7 +161,14 @@ HTML = r"""<!DOCTYPE html>
     box-shadow: 0 3px 12px rgba(108, 155, 242, 0.45);
   }
   .brand-title { font-size: 16px; font-weight: 700; color: #fff; letter-spacing: -0.01em; }
-  .brand-sub { font-size: 11.5px; color: var(--ink-2); margin-top: 1px; }
+  .brand-sub { font-size: 11.5px; color: var(--ink-2); margin-top: 2px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .brand-link {
+    color: #9ec0ff;
+    text-decoration: none;
+    border-bottom: 1px solid rgba(158, 192, 255, 0.35);
+    transition: color 0.15s ease, border-color 0.15s ease;
+  }
+  .brand-link:hover { color: #fff; border-color: rgba(255, 255, 255, 0.7); }
 
   .kpi-strip {
     display: flex;
@@ -195,17 +203,21 @@ HTML = r"""<!DOCTYPE html>
     white-space: nowrap;
   }
 
-  /* Bento 12-Column Grid: mix of 1-per-row (span-12) and 2-per-row (span-6) */
+  /* Bento 12-Column Grid: mix of 1-per-row (span-12), 2-per-row (span-6), and 3-per-row (span-4) */
   .bento {
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
-    gap: 16px;
+    gap: 14px;
   }
   .span-12 { grid-column: span 12; }
   .span-6  { grid-column: span 6; }
+  .span-4  { grid-column: span 4; }
 
-  @media (max-width: 980px) {
-    .span-6 { grid-column: span 12; }
+  @media (max-width: 1180px) {
+    .span-4 { grid-column: span 6; }
+  }
+  @media (max-width: 780px) {
+    .span-6, .span-4 { grid-column: span 12; }
     .page { padding: 12px; }
   }
 
@@ -225,8 +237,8 @@ HTML = r"""<!DOCTYPE html>
     display: flex;
     align-items: flex-end;
     justify-content: space-between;
-    padding: 16px 20px 8px;
-    gap: 12px;
+    padding: 13px 16px 6px;
+    gap: 10px;
     flex-wrap: wrap;
   }
   .card-kicker {
@@ -248,7 +260,7 @@ HTML = r"""<!DOCTYPE html>
     font-variant-numeric: tabular-nums;
   }
   .card-title {
-    font-size: 20px;
+    font-size: 18px;
     font-weight: 700;
     letter-spacing: -0.02em;
     color: #fff;
@@ -256,7 +268,7 @@ HTML = r"""<!DOCTYPE html>
   }
   .card-metric-wrap { text-align: right; }
   .card-metric {
-    font-size: 26px;
+    font-size: 22px;
     font-weight: 700;
     letter-spacing: -0.03em;
     font-variant-numeric: tabular-nums;
@@ -266,19 +278,19 @@ HTML = r"""<!DOCTYPE html>
     line-height: 1.1;
   }
   .card-sub {
-    font-size: 11.5px;
+    font-size: 11px;
     color: var(--ink-2);
-    margin-top: 3px;
+    margin-top: 2px;
     font-variant-numeric: tabular-nums;
   }
 
   .card-ctrl {
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 6px 20px 10px;
+    gap: 8px;
+    padding: 4px 16px 8px;
     flex-wrap: wrap;
-    min-height: 44px;
+    min-height: 38px;
   }
   .play-btn {
     appearance: none;
@@ -355,14 +367,15 @@ HTML = r"""<!DOCTYPE html>
   }
 
   .card-body {
-    padding: 2px 16px 12px;
+    padding: 2px 12px 10px;
     flex: 1;
   }
-  .svg-full { width: 100%; height: 350px; display: block; overflow: visible; }
-  .svg-half { width: 100%; height: 320px; display: block; overflow: visible; }
+  .svg-full  { width: 100%; height: 300px; display: block; overflow: visible; }
+  .svg-half  { width: 100%; height: 260px; display: block; overflow: visible; }
+  .svg-third { width: 100%; height: 245px; display: block; overflow: visible; }
 
   .card-foot {
-    padding: 9px 20px 11px;
+    padding: 7px 16px 9px;
     border-top: 1px solid rgba(255, 255, 255, 0.055);
     background: rgba(8, 12, 24, 0.28);
     font-size: 11px;
@@ -415,15 +428,19 @@ HTML = r"""<!DOCTYPE html>
         </svg>
       </div>
       <div>
-        <div class="brand-title">Activities · 8 种高级动态图表全景模板</div>
-        <div class="brand-sub">同一份偏置 Mock 数据 · 单页全展开 · 1 栏 / 2 栏混排 · 60fps 矢量渲染</div>
+        <div class="brand-title">Animated Data Charts · Dashboard Example</div>
+        <div class="brand-sub">
+          <span>Open-source Agent Skill</span>
+          <span>·</span>
+          <a class="brand-link" href="https://github.com/MashellHan/animated-data-charts" target="_blank" rel="noopener">github.com/MashellHan/animated-data-charts</a>
+        </div>
       </div>
     </div>
     <div class="kpi-strip">
       <div class="kpi"><div class="kpi-v" id="topTok">—</div><div class="kpi-l">30 天总 Token</div></div>
       <div class="kpi"><div class="kpi-v" id="topPr">—</div><div class="kpi-l">30 天总 PR</div></div>
       <div class="kpi"><div class="kpi-v" id="topCom">—</div><div class="kpi-l">30 天总 Commit</div></div>
-      <div class="mock-pill">Mock 偏置演示数据</div>
+      <div class="mock-pill">Auto-Replay · 60s</div>
     </div>
   </header>
 
@@ -446,8 +463,8 @@ HTML = r"""<!DOCTYPE html>
       <div class="card-foot"><span>GPT-6.2 早期领跑 → Gemini 4 中期反超 → Claude 4.5 末段冲刺</span><div class="legend" id="l-race"></div></div>
     </section>
 
-    <!-- Row 2 (Half + Half): 02 Treemap + 03 Chart Morph -->
-    <section class="card span-6" id="card-treemap">
+    <!-- Row 2 (3-up): 02 Treemap + 03 Chart Morph + 04 Unit Chart -->
+    <section class="card span-4" id="card-treemap">
       <div class="card-head">
         <div>
           <div class="card-kicker"><span class="card-num">02</span>实时面积演化与下钻 · Treemap</div>
@@ -459,11 +476,11 @@ HTML = r"""<!DOCTYPE html>
         </div>
       </div>
       <div class="card-ctrl" id="c-treemap"></div>
-      <div class="card-body"><svg class="svg-half" id="svg-treemap" viewBox="0 0 640 320"></svg></div>
+      <div class="card-body"><svg class="svg-third" id="svg-treemap" viewBox="0 0 640 320"></svg></div>
       <div class="card-foot"><span>支持模型时间轴演化 & 8 大仓库点击下钻</span></div>
     </section>
 
-    <section class="card span-6" id="card-morph">
+    <section class="card span-4" id="card-morph">
       <div class="card-head">
         <div>
           <div class="card-kicker"><span class="card-num">03</span>无缝几何过渡 · Chart Morph</div>
@@ -475,8 +492,24 @@ HTML = r"""<!DOCTYPE html>
         </div>
       </div>
       <div class="card-ctrl" id="c-morph"></div>
-      <div class="card-body"><svg class="svg-half" id="svg-morph" viewBox="0 0 640 320"></svg></div>
-      <div class="card-foot"><span>默认开启自动循环变形 · 同一组 SVG 顶点极坐标↔直角坐标插值</span></div>
+      <div class="card-body"><svg class="svg-third" id="svg-morph" viewBox="0 0 640 320"></svg></div>
+      <div class="card-foot"><span>默认开启自动循环变形 · 极坐标↔直角坐标逐顶点插值</span></div>
+    </section>
+
+    <section class="card span-4" id="card-unit">
+      <div class="card-head">
+        <div>
+          <div class="card-kicker"><span class="card-num">04</span>颗粒度数量对比 · Unit Chart</div>
+          <h2 class="card-title">PR 产出单位矩阵图</h2>
+        </div>
+        <div class="card-metric-wrap">
+          <div class="card-metric" id="m-unit">—</div>
+          <div class="card-sub" id="s-unit">每格 = 5 PR · 弹簧飞入与阵型重排</div>
+        </div>
+      </div>
+      <div class="card-ctrl" id="c-unit"></div>
+      <div class="card-body"><svg class="svg-third" id="svg-unit" viewBox="0 0 640 320"></svg></div>
+      <div class="card-foot"><span>按仓库 / Personal-Enterprise / 波浪矩阵实时重排</span></div>
     </section>
 
     <!-- Row 3 (Full): 05 Sankey Diagram -->
@@ -496,8 +529,8 @@ HTML = r"""<!DOCTYPE html>
       <div class="card-foot"><span>源节点 → 第一级流带 → 中列节点 → 第二级流带 → 目标节点 · 完成后保留发光粒子流动</span><div class="legend" id="l-sankey"></div></div>
     </section>
 
-    <!-- Row 4 (Half + Half): 06 Animated Bubble + 07 Streamgraph -->
-    <section class="card span-6" id="card-bubble">
+    <!-- Row 4 (3-up): 06 Animated Bubble + 07 Streamgraph + 08 Waterfall Chart -->
+    <section class="card span-4" id="card-bubble">
       <div class="card-head">
         <div>
           <div class="card-kicker"><span class="card-num">06</span>三维动态轨迹 · Animated Bubble Chart</div>
@@ -509,11 +542,11 @@ HTML = r"""<!DOCTYPE html>
         </div>
       </div>
       <div class="card-ctrl" id="c-bubble"></div>
-      <div class="card-body"><svg class="svg-half" id="svg-bubble" viewBox="0 0 640 320"></svg></div>
+      <div class="card-body"><svg class="svg-third" id="svg-bubble" viewBox="0 0 640 320"></svg></div>
       <div class="card-foot"><span>高亮加粗轨迹尾迹 · 3.0 天/秒明快推进</span></div>
     </section>
 
-    <section class="card span-6" id="card-stream">
+    <section class="card span-4" id="card-stream">
       <div class="card-head">
         <div>
           <div class="card-kicker"><span class="card-num">07</span>多模型潮汐波动 · Streamgraph</div>
@@ -525,28 +558,11 @@ HTML = r"""<!DOCTYPE html>
         </div>
       </div>
       <div class="card-ctrl" id="c-stream"></div>
-      <div class="card-body"><svg class="svg-half" id="svg-stream" viewBox="0 0 640 320"></svg></div>
+      <div class="card-body"><svg class="svg-third" id="svg-stream" viewBox="0 0 640 320"></svg></div>
       <div class="card-foot"><span>Silhouette 居中基线 · 连续浮点插值扫描线</span></div>
     </section>
 
-    <!-- Row 5 (Half + Half): 04 Unit Chart + 08 Waterfall Chart -->
-    <section class="card span-6" id="card-unit">
-      <div class="card-head">
-        <div>
-          <div class="card-kicker"><span class="card-num">04</span>颗粒度数量对比 · Unit Chart</div>
-          <h2 class="card-title">PR 产出单位矩阵图</h2>
-        </div>
-        <div class="card-metric-wrap">
-          <div class="card-metric" id="m-unit">—</div>
-          <div class="card-sub" id="s-unit">每格 = 5 PR · 弹簧飞入与阵型重排</div>
-        </div>
-      </div>
-      <div class="card-ctrl" id="c-unit"></div>
-      <div class="card-body"><svg class="svg-half" id="svg-unit" viewBox="0 0 640 320"></svg></div>
-      <div class="card-foot"><span>支持按仓库 / Personal-Enterprise / 波浪矩阵实时重排</span></div>
-    </section>
-
-    <section class="card span-6" id="card-waterfall">
+    <section class="card span-4" id="card-waterfall">
       <div class="card-head">
         <div>
           <div class="card-kicker"><span class="card-num">08</span>结构拆解与结余 · Waterfall Chart</div>
@@ -558,7 +574,7 @@ HTML = r"""<!DOCTYPE html>
         </div>
       </div>
       <div class="card-ctrl" id="c-waterfall"></div>
-      <div class="card-body"><svg class="svg-half" id="svg-waterfall" viewBox="0 0 640 320"></svg></div>
+      <div class="card-body"><svg class="svg-third" id="svg-waterfall" viewBox="0 0 640 320"></svg></div>
       <div class="card-foot"><span>从总算力池出发，逐级阶梯从容展开各模型扣减与净新增</span></div>
     </section>
   </main>
@@ -692,18 +708,32 @@ function squarify(items, x, y, w, h) {
   return rects;
 }
 
-// Viewport trigger helper so every card plays freshly when scrolled into view
-function onVisible(cardId, initFn) {
+// Viewport trigger helper: plays freshly on scroll-in and auto-replays every 60s while visible
+const AUTO_REPLAY_MS = 60000;
+function onVisible(cardId, initFn, replayMs = AUTO_REPLAY_MS) {
   let started = false;
+  let visible = false;
+  let restartFn = null;
+  let lastRun = 0;
   const target = document.getElementById(cardId);
   const io = new IntersectionObserver(entries => {
-    if (!started && entries.some(e => e.isIntersecting)) {
+    visible = entries.some(e => e.isIntersecting);
+    if (!started && visible) {
       started = true;
-      io.disconnect();
-      initFn();
+      lastRun = performance.now();
+      restartFn = initFn() || null;
     }
-  }, { threshold: 0.16 });
+  }, { threshold: 0.14 });
   io.observe(target);
+  if (replayMs > 0) {
+    setInterval(() => {
+      if (!started || !visible || document.hidden || !restartFn) return;
+      if (performance.now() - lastRun >= replayMs - 250) {
+        lastRun = performance.now();
+        restartFn();
+      }
+    }, 1000);
+  }
 }
 
 // ============================================================================
@@ -800,6 +830,7 @@ function initRace() {
   }
   draw(0, true);
   requestAnimationFrame(loop);
+  return () => { t = 0; playing = true; btn.textContent = '❚❚ 暂停'; sl.value = '0'; lastTs = 0; };
 }
 
 // ============================================================================
@@ -920,6 +951,12 @@ function initTreemap() {
     requestAnimationFrame(loop);
   }
   requestAnimationFrame(loop);
+  return () => {
+    if (mode !== 'models') return;
+    t = 0; playing = true; lastTs = 0;
+    const b = document.getElementById('tm-play'); if (b) b.textContent = '❚❚ 暂停';
+    const sl = document.getElementById('tm-sl'); if (sl) sl.value = '0';
+  };
 }
 
 // ============================================================================
@@ -1098,7 +1135,7 @@ function initSankey() {
 
   const sp1 = colX[1] - (colX[0] + nw), sp2 = colX[2] - (colX[1] + nw);
   const eOut = x => 1 - Math.pow(1 - x, 3), eSine = x => -(Math.cos(Math.PI * x) - 1) / 2;
-  const start = performance.now(); let lastTs = start;
+  let start = performance.now(); let lastTs = start;
 
   function loop(ts) {
     const dt = Math.min(0.05, (ts - lastTs) / 1000); lastTs = ts;
@@ -1124,6 +1161,7 @@ function initSankey() {
     requestAnimationFrame(loop);
   }
   requestAnimationFrame(loop);
+  return () => { start = performance.now(); lastTs = start; };
 }
 
 // ============================================================================
@@ -1213,6 +1251,7 @@ function initBubble() {
     requestAnimationFrame(loop);
   }
   requestAnimationFrame(loop);
+  return () => { t = 0; playing = true; btn.textContent = '❚❚ 暂停'; sl.value = '0'; lastTs = 0; };
 }
 
 // ============================================================================
@@ -1289,6 +1328,7 @@ function initStream() {
     requestAnimationFrame(loop);
   }
   requestAnimationFrame(loop);
+  return () => { rev = 0; playing = true; btn.textContent = '❚❚ 暂停'; lastTs = 0; };
 }
 
 // ============================================================================
@@ -1369,6 +1409,7 @@ function initUnit() {
     requestAnimationFrame(loop);
   }
   requestAnimationFrame(loop);
+  return () => { setL(mode, true); };
 }
 
 // ============================================================================
@@ -1416,7 +1457,8 @@ function initWaterfall() {
     bars.push({ rect, vt, conn, yT, yB, h, isDown: st.delta < 0, delay: idx * 230, dur: 820 });
   });
 
-  const t0 = performance.now();
+  let t0 = performance.now();
+  let wfRunning = false;
   function loop(ts) {
     let any = false;
     bars.forEach(b => {
@@ -1428,18 +1470,21 @@ function initWaterfall() {
       if (p < 1) any = true;
     });
     if (any) requestAnimationFrame(loop);
+    else wfRunning = false;
   }
-  requestAnimationFrame(loop);
+  function kick() { t0 = performance.now(); if (!wfRunning) { wfRunning = true; requestAnimationFrame(loop); } }
+  kick();
+  return kick;
 }
 
-// Mount all 8 charts (first row immediate; lower rows trigger cleanly on scroll-in)
-initRace();
+// Mount charts (every card triggers on scroll-in and auto-replays every 60s while visible)
+onVisible('card-race', initRace);
 onVisible('card-treemap', initTreemap);
-onVisible('card-morph', initMorph);
+onVisible('card-morph', initMorph, 0);
+onVisible('card-unit', initUnit);
 onVisible('card-sankey', initSankey);
 onVisible('card-bubble', initBubble);
 onVisible('card-stream', initStream);
-onVisible('card-unit', initUnit);
 onVisible('card-waterfall', initWaterfall);
 </script>
 </body>
