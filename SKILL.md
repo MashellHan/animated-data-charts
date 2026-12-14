@@ -64,6 +64,8 @@ Live interactive demo: **https://mxhan.com/lib/animated-charts/**
     - Multi-axis glowing translucent polygons morphing smoothly across phases (`2.8s` dwell) with pulsing vertex nodes, manual phase tabs, and hover score breakdown.
 11. **Zoomable Sunburst (`11`)**
     - Concentric radial hierarchy sweeping smoothly (`1.15s` `easeOutCubic`) on entry; click any inner/middle sector to drill down with breadcrumb trail and click center hub to step back up.
+12. **Animated Calendar Heatmap (`12`)**
+    - 30-day weekly intensity grid lighting up in a diagonal wave (`45ms` stagger, scale pop-in) with live metric switches (Token / PR / Commit) and adaptive multi-stop color ramps.
 
 ## Usage Workflow for Agents
 
