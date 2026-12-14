@@ -72,6 +72,8 @@ Live interactive demo: **https://mxhan.com/lib/animated-charts/**
     - Circular outer arcs illuminate sequentially, followed by quadratic Bézier collaboration ribbons and continuous orbital light pulses; hovering any outer node isolates its connected chords.
 15. **Animated Beeswarm (`15`)**
     - Collision-packed swarm of 180 daily model samples (radius ∝ value) flying smoothly from radial scatter into single-axis or per-model stratified clusters with interactive mode toggle.
+16. **Animated Bump / Slope Chart (`16`)**
+    - Smooth cubic Bézier rank ribbons sweeping left-to-right (`2.2s`) across 5 weekly windows with numbered rank nodes, biggest-climber callout, and hover isolation.
 
 ## Usage Workflow for Agents
 
