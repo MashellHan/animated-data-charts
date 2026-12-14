@@ -1370,8 +1370,9 @@ function initUnit() {
   const groups = RAW.repos.map((r, i) => ({ name: r.name, cat: r.category, prs: r.prs, blocks: Math.max(1, Math.round(r.prs / UNIT)), col: PALETTE[i % PALETTE.length] }));
   const totPr = groups.reduce((s, g) => s + g.prs, 0), totB = groups.reduce((s, g) => s + g.blocks, 0);
 
-  let mode = 'byRepo', epoch = performance.now();
-  ctrl.innerHTML = `<button class="sec-btn active" id="un-r">按仓库</button><button class="sec-btn" id="un-c">Personal / Enterprise</button><button class="sec-btn" id="un-w">波浪矩阵</button>`;
+  let mode = 'byRepo', epoch = performance.now(), playing = true, pauseOffset = 0;
+  ctrl.innerHTML = `<button class="play-btn" id="un-play">❚❚ 暂停</button><button class="sec-btn active" id="un-r">按仓库</button><button class="sec-btn" id="un-c">Personal / Enterprise</button><button class="sec-btn" id="un-w">波浪矩阵</button>`;
+  const unBtn = document.getElementById('un-play');
   addDefs(svg, 'un');
   const lG = el('g', {}, svg), bG = el('g', {}, svg);
   const units = []; let gi0 = 0;
@@ -1412,30 +1413,48 @@ function initUnit() {
     });
   }
   const actB = id => ['un-r', 'un-c', 'un-w'].forEach(k => document.getElementById(k).classList.toggle('active', k === id));
-  document.getElementById('un-r').onclick = () => { actB('un-r'); setL('byRepo', false); };
-  document.getElementById('un-c').onclick = () => { actB('un-c'); setL('byCat', false); };
-  document.getElementById('un-w').onclick = () => { actB('un-w'); setL('wave', false); };
+  const restartUn = (m, scatter) => { playing = true; unBtn.textContent = '❚❚ 暂停'; setL(m, scatter); };
+  unBtn.onclick = () => {
+    const maxEnd = units.reduce((m, u) => Math.max(m, u.delay + u.dur), 0);
+    if (!playing) {
+      if (mode !== 'wave' && pauseOffset >= maxEnd) { restartUn(mode, true); return; }
+      epoch = performance.now() - pauseOffset;
+      playing = true;
+      unBtn.textContent = '❚❚ 暂停';
+    } else {
+      pauseOffset = performance.now() - epoch;
+      playing = false;
+      unBtn.textContent = '▶ 运行';
+    }
+  };
+  document.getElementById('un-r').onclick = () => { actB('un-r'); restartUn('byRepo', false); };
+  document.getElementById('un-c').onclick = () => { actB('un-c'); restartUn('byCat', false); };
+  document.getElementById('un-w').onclick = () => { actB('un-w'); restartUn('wave', false); };
   setL('byRepo', true);
 
   const eBack = x => 1 + 2.4 * Math.pow(x - 1, 3) + 1.4 * Math.pow(x - 1, 2);
   function loop(ts) {
-    const dt = ts - epoch; let landed = 0;
-    units.forEach(u => {
-      const loc = dt - u.delay;
-      if (loc <= 0) { u.rect.setAttribute('opacity', '0'); return; }
-      const p = Math.min(1, loc / u.dur), e = eBack(p);
-      const wy = (mode === 'wave' && p >= 1) ? Math.sin(ts * 0.0032 + (u.idx % 46) * 0.28) * 5 : 0;
-      u.x = u.sx + (u.tx - u.sx) * e; u.y = u.sy + (u.ty - u.sy) * e + wy;
-      u.rect.setAttribute('x', u.x.toFixed(1)); u.rect.setAttribute('y', u.y.toFixed(1));
-      u.rect.setAttribute('opacity', Math.min(1, p * 2.5).toFixed(2));
-      if (p > 0.35) landed++;
-    });
-    mEl.textContent = fmtInt(Math.round((landed / totB) * totPr)) + ' PRs';
-    sEl.textContent = `每格 = ${UNIT} PR · ${landed}/${totB} 单元`;
+    if (playing) {
+      const dt = ts - epoch; let landed = 0, allDone = true;
+      units.forEach(u => {
+        const loc = dt - u.delay;
+        if (loc <= 0) { u.rect.setAttribute('opacity', '0'); allDone = false; return; }
+        const p = Math.min(1, loc / u.dur), e = eBack(p);
+        if (p < 1) allDone = false;
+        const wy = (mode === 'wave' && p >= 1) ? Math.sin(ts * 0.0032 + (u.idx % 46) * 0.28) * 5 : 0;
+        u.x = u.sx + (u.tx - u.sx) * e; u.y = u.sy + (u.ty - u.sy) * e + wy;
+        u.rect.setAttribute('x', u.x.toFixed(1)); u.rect.setAttribute('y', u.y.toFixed(1));
+        u.rect.setAttribute('opacity', Math.min(1, p * 2.5).toFixed(2));
+        if (p > 0.35) landed++;
+      });
+      mEl.textContent = fmtInt(Math.round((landed / totB) * totPr)) + ' PRs';
+      sEl.textContent = `每格 = ${UNIT} PR · ${landed}/${totB} 单元`;
+      if (allDone && mode !== 'wave') { pauseOffset = dt; playing = false; unBtn.textContent = '▶ 运行'; }
+    }
     requestAnimationFrame(loop);
   }
   requestAnimationFrame(loop);
-  return () => { setL(mode, true); };
+  return () => { restartUn(mode, true); };
 }
 
 // ============================================================================
@@ -1446,7 +1465,8 @@ function initWaterfall() {
   const ctrl = document.getElementById('c-waterfall');
   document.getElementById('m-waterfall').textContent = fmtTok(TOT_NEW);
   document.getElementById('s-waterfall').textContent = `净新增结余（缓存命中 ${fmtTok(TOT_CACHE)}）`;
-  ctrl.innerHTML = `<span class="ctrl-note">蓝色总量基准 → 6 大模型依次向下扣减拆解 → 橙色非缓存净新增结余</span>`;
+  ctrl.innerHTML = `<button class="play-btn" id="wf-play">❚❚ 暂停</button><span class="ctrl-note">蓝色总量基准 → 6 大模型依次向下扣减拆解 → 橙色非缓存净新增结余</span>`;
+  const wfBtn = document.getElementById('wf-play');
 
   addDefs(svg, 'wf');
   const sorted = MODELS.map(m => ({ name: m, val: CUM[N-1].models[m], col: MCOLOR[m] })).sort((a, b) => b.val - a.val);
@@ -1483,9 +1503,10 @@ function initWaterfall() {
     bars.push({ rect, vt, conn, yT, yB, h, isDown: st.delta < 0, delay: idx * 230, dur: 820 });
   });
 
-  let t0 = performance.now();
-  let wfRunning = false;
+  let t0 = performance.now(), playing = true, pauseOffset = 0, wfRunning = false;
+  const maxDur = bars[bars.length - 1].delay + bars[bars.length - 1].dur;
   function loop(ts) {
+    if (!playing) { wfRunning = false; return; }
     let any = false;
     bars.forEach(b => {
       const p = Math.min(1, Math.max(0, (ts - t0 - b.delay) / b.dur)), e = 1 - Math.pow(1 - p, 3), ch = b.h * e;
@@ -1496,9 +1517,21 @@ function initWaterfall() {
       if (p < 1) any = true;
     });
     if (any) requestAnimationFrame(loop);
-    else wfRunning = false;
+    else { wfRunning = false; playing = false; pauseOffset = maxDur; wfBtn.textContent = '▶ 运行'; }
   }
-  function kick() { t0 = performance.now(); if (!wfRunning) { wfRunning = true; requestAnimationFrame(loop); } }
+  function kick() {
+    t0 = performance.now(); playing = true; pauseOffset = 0; wfBtn.textContent = '❚❚ 暂停';
+    if (!wfRunning) { wfRunning = true; requestAnimationFrame(loop); }
+  }
+  wfBtn.onclick = () => {
+    if (!playing) {
+      if (pauseOffset >= maxDur) { kick(); return; }
+      t0 = performance.now() - pauseOffset; playing = true; wfBtn.textContent = '❚❚ 暂停';
+      if (!wfRunning) { wfRunning = true; requestAnimationFrame(loop); }
+    } else {
+      pauseOffset = performance.now() - t0; playing = false; wfBtn.textContent = '▶ 运行';
+    }
+  };
   kick();
   return kick;
 }
@@ -1765,12 +1798,19 @@ function initSunburst() {
     ]))),
   ]);
 
-  let focus = root, stack = [], reveal = 0, lastTs = 0;
+  let focus = root, stack = [], reveal = 0, playing = true, lastTs = 0;
   function updCtrl() {
     const crumbs = [root, ...stack, ...(focus === root ? [] : [focus])];
-    ctrl.innerHTML = `<button class="sec-btn ${focus===root?'active':''}" id="sb-root">顶层全景</button>` +
+    ctrl.innerHTML = `<button class="play-btn" id="sb-play">${playing ? '❚❚ 暂停' : '▶ 运行'}</button>` +
+      `<button class="sec-btn ${focus===root?'active':''}" id="sb-root">顶层全景</button>` +
       `<span class="ctrl-note">${crumbs.map(c => c.name).join(' / ')}</span>`;
-    document.getElementById('sb-root').onclick = () => { focus = root; stack = []; reveal = 0; updCtrl(); };
+    document.getElementById('sb-play').onclick = () => {
+      if (!playing && reveal >= 0.999) reveal = 0;
+      playing = !playing;
+      if (playing) lastTs = performance.now();
+      updCtrl();
+    };
+    document.getElementById('sb-root').onclick = () => { focus = root; stack = []; reveal = 0; playing = true; lastTs = performance.now(); updCtrl(); };
   }
 
   addDefs(svg, 'sb');
@@ -1779,7 +1819,7 @@ function initSunburst() {
   const cBg = el('circle', { cx, cy, r: rIn - 4, fill: 'rgba(12,19,36,0.92)', stroke: 'rgba(148,173,224,0.32)', 'stroke-width': 1.5 }, gCenter);
   const cT1 = el('text', { x: cx, y: cy - 3, fill: '#fff', 'font-size': 12, 'font-weight': 700, 'text-anchor': 'middle' }, gCenter);
   const cT2 = el('text', { x: cx, y: cy + 14, fill: '#9ba8c7', 'font-size': 10.5, 'text-anchor': 'middle' }, gCenter);
-  gCenter.onclick = () => { if (stack.length) { focus = stack.pop(); reveal = 0; updCtrl(); } else if (focus !== root) { focus = root; reveal = 0; updCtrl(); } };
+  gCenter.onclick = () => { if (stack.length) { focus = stack.pop(); reveal = 0; playing = true; lastTs = performance.now(); updCtrl(); } else if (focus !== root) { focus = root; reveal = 0; playing = true; lastTs = performance.now(); updCtrl(); } };
 
   function arcPath(a0, a1, r0, r1) {
     const span = Math.max(0.002, a1 - a0);
@@ -1830,7 +1870,7 @@ function initSunburst() {
       });
       path.addEventListener('mouseleave', hideTip);
       if (it.node.children.length) {
-        path.onclick = () => { stack.push(focus); focus = it.node; reveal = 0; updCtrl(); };
+        path.onclick = () => { stack.push(focus); focus = it.node; reveal = 0; playing = true; lastTs = performance.now(); updCtrl(); };
       }
     });
 
@@ -1852,15 +1892,16 @@ function initSunburst() {
   function loop(ts) {
     if (!lastTs) lastTs = ts;
     const dt = Math.min(0.05, (ts - lastTs) / 1000); lastTs = ts;
-    if (reveal < 1) {
+    if (playing && reveal < 1) {
       reveal = Math.min(1, reveal + dt / 1.15);
       render(reveal);
+      if (reveal >= 1) { playing = false; const b = document.getElementById('sb-play'); if (b) b.textContent = '▶ 运行'; }
     }
     requestAnimationFrame(loop);
   }
   render(0.02);
   requestAnimationFrame(loop);
-  return () => { focus = root; stack = []; reveal = 0; updCtrl(); };
+  return () => { focus = root; stack = []; reveal = 0; playing = true; lastTs = 0; updCtrl(); };
 }
 
 // ============================================================================
@@ -1872,10 +1913,12 @@ function initHeatmap() {
   const mEl = document.getElementById('m-heatmap');
   const sEl = document.getElementById('s-heatmap');
 
-  let metric = 'tok', t0 = performance.now(), hmRunning = false;
-  ctrl.innerHTML = `<button class="sec-btn active" id="hm-tok">Token</button>` +
+  let metric = 'tok', t0 = performance.now(), playing = true, pauseOffset = 0, hmRunning = false;
+  ctrl.innerHTML = `<button class="play-btn" id="hm-play">❚❚ 暂停</button>` +
+    `<button class="sec-btn active" id="hm-tok">Token</button>` +
     `<button class="sec-btn" id="hm-pr">PR</button>` +
     `<button class="sec-btn" id="hm-com">Commit</button>`;
+  const hmBtn = document.getElementById('hm-play');
 
   const getVal = d => metric === 'tok' ? (d.cache + d.newTok) : metric === 'pr' ? (d.wPr + d.pPr) : (d.wC + d.pC);
   const fmtVal = v => metric === 'tok' ? fmtTok(v) : fmtInt(v);
@@ -1928,6 +1971,7 @@ function initHeatmap() {
     return pal[idx];
   }
 
+  const maxHmDur = (4 * 4 + 6) * 45 + 420;
   function applyMetric() {
     const vals = DAILY.map(getVal);
     const maxV = Math.max(...vals, 1);
@@ -1940,11 +1984,12 @@ function initHeatmap() {
       c.targetColor = colorFor(ratio);
       c.vTxt.textContent = fmtVal(vals[i]);
     });
-    t0 = performance.now();
+    t0 = performance.now(); playing = true; pauseOffset = 0; hmBtn.textContent = '❚❚ 暂停';
     if (!hmRunning) { hmRunning = true; requestAnimationFrame(loop); }
   }
 
   function loop(ts) {
+    if (!playing) { hmRunning = false; return; }
     let any = false;
     cells.forEach(c => {
       const delay = (c.row * 4 + c.col) * 45;
@@ -1960,8 +2005,18 @@ function initHeatmap() {
       if (p < 1) any = true;
     });
     if (any) requestAnimationFrame(loop);
-    else hmRunning = false;
+    else { hmRunning = false; playing = false; pauseOffset = maxHmDur; hmBtn.textContent = '▶ 运行'; }
   }
+
+  hmBtn.onclick = () => {
+    if (!playing) {
+      if (pauseOffset >= maxHmDur) { applyMetric(); return; }
+      t0 = performance.now() - pauseOffset; playing = true; hmBtn.textContent = '❚❚ 暂停';
+      if (!hmRunning) { hmRunning = true; requestAnimationFrame(loop); }
+    } else {
+      pauseOffset = performance.now() - t0; playing = false; hmBtn.textContent = '▶ 运行';
+    }
+  };
 
   const setAct = id => ['hm-tok', 'hm-pr', 'hm-com'].forEach(k => document.getElementById(k).classList.toggle('active', k === id));
   document.getElementById('hm-tok').onclick = () => { metric = 'tok'; setAct('hm-tok'); applyMetric(); };
@@ -1992,7 +2047,8 @@ function initFunnel() {
   const endRate = ((stages[stages.length - 1].val / topVal) * 100).toFixed(1) + '%';
   mEl.textContent = endRate;
   sEl.textContent = `${fmtInt(stages[stages.length - 1].val)} / ${fmtInt(topVal)} 端到端交付`;
-  ctrl.innerHTML = `<span class="ctrl-note">5 级研发交付漏斗 · 自上而下依次灌注展开</span>`;
+  ctrl.innerHTML = `<button class="play-btn" id="fn-play">❚❚ 暂停</button><span class="ctrl-note">5 级研发交付漏斗 · 自上而下依次灌注展开</span>`;
+  const fnBtn = document.getElementById('fn-play');
 
   addDefs(svg, 'fn');
   const cx = 250, pT = 18, layerH = 48, gap = 8, maxW = 390;
@@ -2024,8 +2080,10 @@ function initFunnel() {
     return { poly, tName, tVal, rLine, rTxt, wTop, wBot, y0, delay: idx * 210, dur: 680 };
   });
 
-  let t0 = performance.now(), fnRun = false;
+  let t0 = performance.now(), playing = true, pauseOffset = 0, fnRun = false;
+  const maxFnDur = rows[rows.length - 1].delay + rows[rows.length - 1].dur;
   function loop(ts) {
+    if (!playing) { fnRun = false; return; }
     let any = false;
     rows.forEach(r => {
       const p = Math.min(1, Math.max(0, (ts - t0 - r.delay) / r.dur));
@@ -2048,9 +2106,21 @@ function initFunnel() {
       if (p < 1) any = true;
     });
     if (any) requestAnimationFrame(loop);
-    else fnRun = false;
+    else { fnRun = false; playing = false; pauseOffset = maxFnDur; fnBtn.textContent = '▶ 运行'; }
   }
-  function kick() { t0 = performance.now(); if (!fnRun) { fnRun = true; requestAnimationFrame(loop); } }
+  function kick() {
+    t0 = performance.now(); playing = true; pauseOffset = 0; fnBtn.textContent = '❚❚ 暂停';
+    if (!fnRun) { fnRun = true; requestAnimationFrame(loop); }
+  }
+  fnBtn.onclick = () => {
+    if (!playing) {
+      if (pauseOffset >= maxFnDur) { kick(); return; }
+      t0 = performance.now() - pauseOffset; playing = true; fnBtn.textContent = '❚❚ 暂停';
+      if (!fnRun) { fnRun = true; requestAnimationFrame(loop); }
+    } else {
+      pauseOffset = performance.now() - t0; playing = false; fnBtn.textContent = '▶ 运行';
+    }
+  };
   kick();
   return kick;
 }
@@ -2078,7 +2148,10 @@ function initChord() {
   const totalFlow = rowSums.reduce((a, b) => a + b, 0);
   mEl.textContent = `${totalFlow} Handoffs`;
   sEl.textContent = `6 大模型跨任务协同矩阵`;
-  ctrl.innerHTML = `<span class="ctrl-note">悬停任意外环节点或弦带可聚焦该模型全部上下游协作</span>`;
+  let flowOn = true;
+  ctrl.innerHTML = `<button class="play-btn" id="ch-play">❚❚ 暂停流动</button><span class="ctrl-note">悬停任意外环节点或弦带可聚焦该模型全部上下游协作</span>`;
+  const chBtn = document.getElementById('ch-play');
+  chBtn.onclick = () => { flowOn = !flowOn; chBtn.textContent = flowOn ? '❚❚ 暂停流动' : '▶ 恢复流动'; if (flowOn) lastTs = performance.now(); };
 
   addDefs(svg, 'ch');
   const cx = 310, cy = 160, rOut = 114, rIn = 100, pad = 0.08;
@@ -2160,7 +2233,7 @@ function initChord() {
     }
     const pulseReady = Math.min(1, Math.max(0, (elp - 1200) / 400));
     pulses.forEach(pt => {
-      pt.u = (pt.u + dt * pt.sp) % 1;
+      if (flowOn) pt.u = (pt.u + dt * pt.sp) % 1;
       const u = pt.u, omt = 1 - u;
       const x = omt * omt * pt.x0 + 2 * omt * u * cx + u * u * pt.x1;
       const y = omt * omt * pt.y0 + 2 * omt * u * cy + u * u * pt.y1;
@@ -2171,7 +2244,7 @@ function initChord() {
     requestAnimationFrame(loop);
   }
   requestAnimationFrame(loop);
-  return () => { start = performance.now(); lastTs = start; hoverIdx = -1; };
+  return () => { start = performance.now(); lastTs = start; hoverIdx = -1; flowOn = true; chBtn.textContent = '❚❚ 暂停流动'; };
 }
 
 // ============================================================================
@@ -2183,9 +2256,11 @@ function initBeeswarm() {
   const mEl = document.getElementById('m-beeswarm');
   const sEl = document.getElementById('s-beeswarm');
 
-  let mode = 'merged';
-  ctrl.innerHTML = `<button class="sec-btn active" id="bs-m">单轴总览</button>` +
+  let mode = 'merged', playing = true, pauseOffset = 0;
+  ctrl.innerHTML = `<button class="play-btn" id="bs-play">❚❚ 暂停</button>` +
+    `<button class="sec-btn active" id="bs-m">单轴总览</button>` +
     `<button class="sec-btn" id="bs-g">按模型分层</button>`;
+  const bsBtn = document.getElementById('bs-play');
 
   addDefs(svg, 'bs');
   const pL = 56, pR = 22, pT = 26, pB = 34, W = 640 - pL - pR, H = 320 - pT - pB;
@@ -2254,9 +2329,11 @@ function initBeeswarm() {
   });
 
   let epoch = performance.now();
+  const maxBsDur = 29 * 18 + 860;
   function applyMode(mMode, scatter) {
     mode = mMode;
     epoch = performance.now();
+    playing = true; pauseOffset = 0; bsBtn.textContent = '❚❚ 暂停';
     const tg = mMode === 'merged' ? tMerged : tGrouped;
     rowLabels.forEach(l => l.setAttribute('opacity', mMode === 'grouped' ? '1' : '0'));
     nodes.forEach((n, i) => {
@@ -2271,6 +2348,14 @@ function initBeeswarm() {
     });
   }
 
+  bsBtn.onclick = () => {
+    if (!playing) {
+      if (pauseOffset >= maxBsDur) { applyMode(mode, true); return; }
+      epoch = performance.now() - pauseOffset; playing = true; bsBtn.textContent = '❚❚ 暂停';
+    } else {
+      pauseOffset = performance.now() - epoch; playing = false; bsBtn.textContent = '▶ 运行';
+    }
+  };
   const setAct = id => ['bs-m', 'bs-g'].forEach(k => document.getElementById(k).classList.toggle('active', k === id));
   document.getElementById('bs-m').onclick = () => { setAct('bs-m'); applyMode('merged', false); };
   document.getElementById('bs-g').onclick = () => { setAct('bs-g'); applyMode('grouped', false); };
@@ -2278,16 +2363,21 @@ function initBeeswarm() {
 
   const eOut = x => 1 - Math.pow(1 - x, 3);
   function loop(ts) {
-    const dt = ts - epoch;
-    nodes.forEach(n => {
-      const p = Math.min(1, Math.max(0, (dt - n.delay) / 860));
-      const e = eOut(p);
-      n.x = n.sx + (n.tx - n.sx) * e;
-      n.y = n.sy + (n.ty - n.sy) * e;
-      n.c.setAttribute('cx', n.x.toFixed(1));
-      n.c.setAttribute('cy', n.y.toFixed(1));
-      n.c.setAttribute('opacity', Math.min(0.92, p * 2.2).toFixed(2));
-    });
+    if (playing) {
+      const dt = ts - epoch;
+      let allDone = true;
+      nodes.forEach(n => {
+        const p = Math.min(1, Math.max(0, (dt - n.delay) / 860));
+        if (p < 1) allDone = false;
+        const e = eOut(p);
+        n.x = n.sx + (n.tx - n.sx) * e;
+        n.y = n.sy + (n.ty - n.sy) * e;
+        n.c.setAttribute('cx', n.x.toFixed(1));
+        n.c.setAttribute('cy', n.y.toFixed(1));
+        n.c.setAttribute('opacity', Math.min(0.92, p * 2.2).toFixed(2));
+      });
+      if (allDone) { pauseOffset = maxBsDur; playing = false; bsBtn.textContent = '▶ 运行'; }
+    }
     requestAnimationFrame(loop);
   }
   requestAnimationFrame(loop);
@@ -2329,7 +2419,8 @@ function initBump() {
   });
   mEl.textContent = `${bestClimb.m.split(' ')[0]} +${bestClimb.diff}`;
   sEl.textContent = `最大跃升：#${ranks[bestClimb.m][0].rank} → #${ranks[bestClimb.m][WIN.length - 1].rank}`;
-  ctrl.innerHTML = `<span class="ctrl-note">悬停任意模型丝带或圆点可高亮完整 5 周排位起伏</span>`;
+  ctrl.innerHTML = `<button class="play-btn" id="bp-play">❚❚ 暂停</button><span class="ctrl-note">悬停任意模型丝带或圆点可高亮完整 5 周排位起伏</span>`;
+  const bpBtn = document.getElementById('bp-play');
   leg.innerHTML = MODELS.map(m => `<span class="leg-item"><span class="leg-dot" style="background:${MCOLOR[m].solid}"></span>${m}</span>`).join('');
 
   addDefs(svg, 'bp');
@@ -2390,11 +2481,17 @@ function initBump() {
     return { m, g, lLbl, rLbl };
   });
 
-  let rev = 0, lastTs = 0;
+  let rev = 0, playing = true, lastTs = 0;
+  bpBtn.onclick = () => {
+    if (!playing && rev >= 0.999) rev = 0;
+    playing = !playing;
+    bpBtn.textContent = playing ? '❚❚ 暂停' : '▶ 运行';
+    if (playing) lastTs = performance.now();
+  };
   function loop(ts) {
     if (!lastTs) lastTs = ts;
     const dt = Math.min(0.05, (ts - lastTs) / 1000); lastTs = ts;
-    if (rev < 1) {
+    if (playing && rev < 1) {
       rev = Math.min(1, rev + dt / 2.2);
       const e = -(Math.cos(Math.PI * rev) - 1) / 2;
       cr.setAttribute('width', ((W + 40) * e).toFixed(1));
@@ -2402,11 +2499,12 @@ function initBump() {
         it.lLbl.setAttribute('opacity', Math.min(1, rev * 4).toFixed(2));
         it.rLbl.setAttribute('opacity', rev > 0.8 ? ((rev - 0.8) / 0.2).toFixed(2) : '0');
       });
+      if (rev >= 1) { playing = false; bpBtn.textContent = '▶ 运行'; }
     }
     requestAnimationFrame(loop);
   }
   requestAnimationFrame(loop);
-  return () => { rev = 0; lastTs = 0; activeM = null; };
+  return () => { rev = 0; playing = true; bpBtn.textContent = '❚❚ 暂停'; lastTs = 0; activeM = null; };
 }
 
 // Mount charts (every card triggers on scroll-in and auto-replays every 60s while visible)

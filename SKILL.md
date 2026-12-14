@@ -30,7 +30,7 @@ Live interactive demo: **https://mxhan.com/lib/animated-charts/**
 
 3. **60fps Physics & Clean Controls**
    - Pure SVG + `requestAnimationFrame` interpolation (zero CDN or external chart-lib dependencies, works in offline/sandboxed Mini Apps).
-   - **No "Replay" buttons + 60s Auto-Replay**: keep controls minimal (`▶ 运行 / ❚❚ 暂停`, timeline scrubber, mode toggles). When a timeline ends, return the play button to `▶ 运行 / ▶ 播放`; every visible chart automatically replays once every `60s` so dashboards stay alive without manual clicking.
+   - **No "Replay" buttons + Uniform Play/Pause + 60s Auto-Replay**: every single chart (all 16) provides a consistent primary play/pause control (`▶ 运行 / ❚❚ 暂停`, `❚❚ 暂停流动 / ▶ 恢复流动`, `❚❚ 自动`, or `❚❚ 暂停变形`), plus timeline scrubbers or mode toggles where applicable. When an animation finishes, return its play button to `▶ 运行 / ▶ 播放` so clicking it replays immediately; every visible chart also automatically replays once every `60s` so dashboards stay alive without manual clicking.
 
 ## 16 Built-in Animated Chart Specifications
 
