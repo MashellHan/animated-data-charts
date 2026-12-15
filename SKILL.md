@@ -1,81 +1,132 @@
 ---
 name: animated-data-charts
-description: "Use when building rich, cinematic 60fps animated data visualizations and interactive motion dashboards with 16 built-in zero-dependency SVG charts: Bar Chart Race, Treemap, Chart Morph, Unit Chart, Sankey Diagram, Animated Bubble, Streamgraph, Waterfall, Line Chart Race, Animated Radar, Zoomable Sunburst, Calendar Heatmap, Animated Funnel, Chord Diagram, Beeswarm, and Bump Chart."
+description: "Use whenever the user asks for animated charts, motion graphics for data, interactive data visualizations, or dashboards—including Chinese requests like '数据动图', '做 1–2 个动图', '动态图表', '会动的图', '数据动效', '动态趋势/排行/热力图'—whether embedding 1–2 zero-dependency SVG charts into an existing web page or Mini App (inheriting host theme & layout), building a full motion dashboard, or rendering high-fps data chart GIFs/videos. Covers races, trends, heatmaps, funnels, treemaps, sankey, radar, waterfall, bubble, sunburst, chord, beeswarm, bump, and chart morphing. Do NOT use for non-data illustrations, memes, UI micro-interactions, or static-only charts."
 ---
 
 # Animated Data Charts — Agent Skill
 
-Build zero-dependency, 60fps, dark-glassmorphic interactive motion dashboards from a single dataset.
+Zero-dependency, 60fps pure-SVG animated data visualization modules (`charts/core.js` + 16 independent `charts/NN-*.js` modules). Works offline and inside sandboxed Mini Apps without CDN or third-party chart libraries.
 
 Live interactive demo: **https://mxhan.com/lib/animated-charts/**
 
-## Core Visual & Motion Principles
+## 1. Delivery Mode Routing (Choose First)
 
-1. **Expanded Bento Layout (No Single-Tab Hiding)**
-   - Default to a **single-page expanded bento dashboard** (`max-width: 1680px`) using a 12-column grid with **at most 2 cards per row** (`span-12` hero charts + `span-6` comparison/distribution charts) and generous chart heights (`375px–390px`) so every chart stays crisp and readable. Collapse to 1 column below `1020px`.
-   - Use `IntersectionObserver` (`threshold: 0.16`) so each chart plays its entrance choreography cleanly when scrolled into view.
+When a request mentions **"动图" / "animated chart" / "data motion"**, route cleanly before writing code:
 
-2. **Dark Glassmorphic Aesthetic**
-   - Canvas: deep midnight blue radial glow (`#080d1a` → `#0e1528`), translucent card surfaces (`rgba(19, 28, 50, 0.74)`), `1px` border (`rgba(148, 173, 224, 0.15)`), subtle top inner highlight.
-   - Gradient palette (never flat single-color fills):
-     - Amber `#e89352 → #a5562a`
-     - Ice Blue `#72a3ff → #3660ba`
-     - Violet `#ae7bf0 → #6a3cb0`
-     - Rose `#e56189 → #9a3153`
-     - Terracotta `#cf7d69 → #874638`
-     - Teal `#6ba0b2 → #3b6474`
-     - Mauve `#9587a3 → #5a4e68`
-     - Indigo `#7d83eb → #484da6`
-   - Typography: tabular numerals (`font-variant-numeric: tabular-nums`) on all live counters, axes, and tooltips.
+- **Mode A · Embed 1–N Charts into an Existing Page or Mini App (Default for existing apps)**
+  - Use when adding 1–2+ charts to a host app (e.g. Health Mini App, analytics card, report) that already has its own layout and visual spec.
+  - Read **only** `charts/core.js` + the 1–2 required `charts/NN-*.js` modules (6–13 KB each). **Do not** read or copy the 200 KB full dashboard template.
+  - **Inherit the host visual system**: override CSS tokens (`--c0-from`..`--c7-to`, `--svg-ink`, `--svg-grid`, `--hm-*`) to match the host brand/light/dark palette and fit the host card width. Do **not** force the `1680px` dark Bento shell onto an existing app.
+- **Mode B · Standalone Multi-Chart Bento Dashboard**
+  - Use when building a standalone data showcase or full dashboard.
+  - Start from `templates/dashboard-shell.html` + `scripts/build_demo.py` (which bundles `templates/bento-16-charts.html`) with built-in Dark/Light theme toggle.
+- **Mode C · Shareable Data Chart GIF / WebM Export**
+  - If the user asks for "做 1–2 个动图" and context is ambiguous between live interactive SVG and a GIF file, briefly confirm or deliver live SVG in-app + offer GIF export.
+  - When a GIF/video file is explicitly required for data, render the selected `charts/NN-*.js` module in headless Edge/Playwright and capture frames into GIF/WebM — **never** use an image-generation model to fake data charts.
 
-3. **60fps Physics & Clean Controls**
-   - Pure SVG + `requestAnimationFrame` interpolation (zero CDN or external chart-lib dependencies, works in offline/sandboxed Mini Apps).
-   - **No "Replay" buttons + Uniform Play/Pause + 60s Auto-Replay**: every single chart (all 16) provides a consistent primary play/pause control (`▶ 运行 / ❚❚ 暂停`, `❚❚ 暂停流动 / ▶ 恢复流动`, `❚❚ 自动`, or `❚❚ 暂停变形`), plus timeline scrubbers or mode toggles where applicable. When an animation finishes, return its play button to `▶ 运行 / ▶ 播放` so clicking it replays immediately; every visible chart also automatically replays once every `60s` so dashboards stay alive without manual clicking.
+## 2. Scene → Chart Quick Selector (Load Only What You Need)
 
-## 16 Built-in Animated Chart Specifications
+| User Scenario / Domain Example | Best Chart Module | `ADC.mount` ID | File |
+| :--- | :--- | :--- | :--- |
+| Ranking changes / overtaking over time (revenue, model usage, steps leaderboard) | **01 · Bar Chart Race** | `bar-race` | `charts/01-bar-chart-race.js` |
+| Part-to-whole proportion evolving over time + drill-down | **02 · Treemap** | `treemap` | `charts/02-treemap.js` |
+| Share vs magnitude comparison (smooth Donut ↔ Bar morph) | **03 · Chart Morph** | `chart-morph` | `charts/03-chart-morph.js` |
+| Tangible countable items (habit streaks, PRs, workouts, headcount) | **04 · Unit Chart** | `unit-chart` | `charts/04-unit-chart.js` |
+| Multi-stage resource / budget / calorie / traffic flow | **05 · Sankey Diagram** | `sankey` | `charts/05-sankey.js` |
+| 3-variable trajectory (frequency × intensity × cumulative total) | **06 · Animated Bubble** | `bubble` | `charts/06-bubble.js` |
+| Continuous multi-series volume ebb & flow (sleep stages, traffic tides) | **07 · Streamgraph** | `streamgraph` | `charts/07-streamgraph.js` |
+| Conserved bridge breakdown (Gross → deductions → Net balance) | **08 · Waterfall Chart** | `waterfall` | `charts/08-waterfall.js` |
+| Cumulative multi-series trend curves with dynamic end badges | **09 · Line Chart Race** | `line-race` | `charts/09-line-race.js` |
+| Multi-dimensional profile across phases (fitness, skills, evals) | **10 · Animated Radar** | `radar` | `charts/10-radar.js` |
+| Hierarchical breakdown with click-to-drill-down rings | **11 · Zoomable Sunburst** | `sunburst` | `charts/11-sunburst.js` |
+| Daily check-ins, workouts, sleep score, activity intensity calendar | **12 · Calendar Heatmap** | `calendar-heatmap` | `charts/12-calendar-heatmap.js` |
+| Step-by-step conversion drop-off (onboarding, CI/CD, sales) | **13 · Animated Funnel** | `funnel` | `charts/13-funnel.js` |
+| Bidirectional collaboration / handoff / migration network | **14 · Chord Diagram** | `chord` | `charts/14-chord.js` |
+| Sample-level distribution & cluster comparison (daily scatter) | **15 · Animated Beeswarm** | `beeswarm` | `charts/15-beeswarm.js` |
+| Period-over-period rank shifts (weekly/monthly standings) | **16 · Bump / Slope Chart** | `bump` | `charts/16-bump.js` |
 
-1. **Bar Chart Race (`01`)**
-   - Smooth horizontal bar growth + Y-axis rank-swap interpolation (`s.y += (ty - s.y) * 0.2`) with rank index, tinted icon badge, gradient bar with top sheen, right-aligned live counter, and adaptive X-axis ticks.
-2. **Treemap (`02`)**
-   - Squarified Treemap with rounded glossy tiles. Support both **live timeline area morphing** (60fps `x/y/w/h` interpolation across dates) and **click-to-drill-down** with breadcrumb return.
-3. **Chart Morph (`03`)**
-   - True vertex-by-vertex SVG polygon morph between polar donut arcs and Cartesian horizontal bars (no crossfade).
-   - **Auto-cycle ON by default**: `1.65s` `easeInOutQuart` morph with subtle per-series wave stagger; hold `~2.7s` in Donut state and `~3.5s` in Bar state before morphing back to Donut.
-4. **Unit Chart (`04`)**
-   - Fixed-unit glowing rounded squares (e.g., 1 block = 5 items) launching from a bottom arc with `easeOutBack` spring overshoot and live counter roll-up. Support multi-formation re-layout (by category, by group, kinetic wave matrix).
-5. **Sankey Diagram (`05`)**
-   - **5-stage left-to-right cascade load** (never pre-render all columns first):
-     1. Source node grows (`0–0.46s`)
-     2. Stage-1 Bézier ribbons pour left → mid (`0.35–1.25s`)
-     3. Mid-column nodes grow & reveal labels as flow arrives (`1.10–1.55s`)
-     4. Stage-2 ribbons pour mid → right (`1.45–2.35s`)
-     5. Right target nodes pop in sequentially (`2.20–2.85s`)
-   - Once loaded, run **continuous luminous flow particles** along each cubic Bézier path (density proportional to bandwidth). Hover highlights a link and dims others.
-6. **Animated Bubble Chart (`06`)**
-   - X = frequency, Y = intensity/average, bubble area = cumulative total. Advance briskly (`~3.0 days/sec`) with **bright, thick glowing trajectory trails** (`stroke-width: 3.4px`, `stroke-opacity: 0.74`).
-7. **Streamgraph (`07`)**
-   - Centered Silhouette baseline with Catmull-Rom smooth ribbons. Reveal unhurriedly over **`2.5s`** using **continuous floating-point sub-pixel interpolation** for both the vertical scrubber line and top metric (never snap to discrete integer dates during reveal).
-8. **Waterfall Chart (`08`)**
-   - Calm staggered cascade (`0.82s` per bar, `230ms` stagger). Starting total grows upward; deduction steps cascade downward from the previous level; dashed connector lines illuminate sequentially; final summary column closes the balance.
-9. **Line Chart Race (`09`)**
-   - Multi-series glowing curves drawing left-to-right across the timeline (`~3.1 days/sec`) with adaptive Y-axis scaling, luminous tip nodes, and collision-free floating right-side rank badges that dynamically overtake.
-10. **Animated Radar (`10`)**
-    - Multi-axis glowing translucent polygons morphing smoothly across phases (`2.8s` dwell) with pulsing vertex nodes, manual phase tabs, and hover score breakdown.
-11. **Zoomable Sunburst (`11`)**
-    - Concentric radial hierarchy sweeping smoothly (`1.15s` `easeOutCubic`) on entry; click any inner/middle sector to drill down with breadcrumb trail and click center hub to step back up.
-12. **Animated Calendar Heatmap (`12`)**
-    - 30-day weekly intensity grid lighting up in a diagonal wave (`45ms` stagger, scale pop-in) with live metric switches (Token / PR / Commit) and adaptive multi-stop color ramps.
-13. **Animated Funnel (`13`)**
-    - Sequential top-to-bottom pouring trapezoid stages (`680ms` per stage, `210ms` stagger) with inline volume, total share, and right-aligned step conversion callouts.
-14. **Chord Diagram (`14`)**
-    - Circular outer arcs illuminate sequentially, followed by quadratic Bézier collaboration ribbons and continuous orbital light pulses; hovering any outer node isolates its connected chords.
-15. **Animated Beeswarm (`15`)**
-    - Collision-packed swarm of 180 daily model samples (radius ∝ value) flying smoothly from radial scatter into single-axis or per-model stratified clusters with interactive mode toggle.
-16. **Animated Bump / Slope Chart (`16`)**
-    - Smooth cubic Bézier rank ribbons sweeping left-to-right (`2.2s`) across 5 weekly windows with numbered rank nodes, biggest-climber callout, and hover isolation.
+## 3. Single-Chart Embed Pattern (Mode A)
 
-## Usage Workflow for Agents
+Include `charts/core.js` and the chosen `charts/NN-*.js` module(s), then mount into any host card container:
 
-1. Start from `templates/bento-8-charts.html` (or generate via `scripts/build_demo.py`).
-2. Replace `RAW` JSON payload with the user's real or domain-specific dataset (`models`, `daily`, `repos` or mapped equivalents).
-3. Verify at least two aggregate totals match the source data and inspect desktop (`1440px+`) and narrow (`<980px`) layouts for zero clipping or label overlap.
+```html
+<section class="host-card" id="my-heatmap-card">
+  <div id="my-ctrl"></div>
+  <svg id="my-svg" viewBox="0 0 640 320" style="width:100%;height:auto;aspect-ratio:640/320;display:block"></svg>
+</section>
+<script>
+  // Inline or load charts/core.js + charts/12-calendar-heatmap.js
+  ADC.mount('calendar-heatmap', {
+    card: document.getElementById('my-heatmap-card'),
+    svg: document.getElementById('my-svg'),
+    ctrl: document.getElementById('my-ctrl'),
+    metricEl: document.getElementById('my-metric'), // optional
+    subEl: document.getElementById('my-sub')        // optional
+  }, myRawData, {
+    ariaLabel: '30-Day Exercise Intensity Heatmap'
+  });
+</script>
+```
+
+## 4. Universal Data Schema (`RAW`)
+
+Every chart adapts automatically to **any date length (`N >= 2`)**, **any series count (`K >= 1`, `K >= 2` for Chord)**, and **any numeric scale** (auto `niceTicks` and dynamic axis ceilings — zero hardcoded `1e9` or 30-day assumptions):
+
+```json
+{
+  "models": ["Series A", "Series B", "Series C"],
+  "units": { "primary": "kcal", "secondary": "Workouts", "tertiary": "Minutes" },
+  "daily": [
+    {
+      "day": "2026-11-15",
+      "models": { "Series A": 420, "Series B": 310, "Series C": 180 },
+      "modelCache": { "Series A": 360, "Series B": 250, "Series C": 140 },
+      "cache": 750,
+      "newTok": 160,
+      "pPr": 2,
+      "wPr": 1,
+      "pC": 45,
+      "wC": 20
+    }
+  ],
+  "repos": [
+    { "name": "Cardio", "prs": 18, "commits": 540, "category": "personal" }
+  ],
+  "funnel": [
+    { "name": "Planned", "val": 100 },
+    { "name": "Completed", "val": 82 }
+  ],
+  "waterfall": [
+    { "name": "Gross", "value": 1000, "type": "total" },
+    { "name": "Cost A", "value": -420, "type": "step" },
+    { "name": "Net", "type": "sum" }
+  ],
+  "chord": {
+    "labels": ["Series A", "Series B", "Series C"],
+    "matrix": [[0, 12, 8], [10, 0, 6], [7, 5, 0]]
+  }
+}
+```
+
+- Only supply the fields needed by the charts you mount (`daily` + `models` covers charts 01, 02, 03, 05, 06, 07, 08, 09, 10, 12, 15, 16; `repos` covers 02-drill, 04, 11; `funnel` covers 13; `chord` covers 14; `waterfall` optionally overrides 08; `radar` optionally overrides 10).
+
+## 5. Core Visual, Motion & Engineering Standards
+
+1. **Dual-Theme Tokens (Dark + Light, WCAG AA Checked)**
+   - Built-in Dark (`data-theme="dark"`) and Light (`data-theme="light"`) CSS custom properties in `templates/dashboard-shell.html`.
+   - Series use 8 two-stop gradients (`--c0-from/to` .. `--c7-from/to`), `tabular-nums` on all counters/axes/tooltips, and theme-aware heatmap cell ink (`--hm-ink-low` / `--hm-ink-high`) so Light Mode labels stay ≥ 4.5:1 contrast.
+2. **Unified Zero-Idle-CPU Scheduler (`charts/core.js`)**
+   - Single shared `requestAnimationFrame` loop + single `IntersectionObserver` (`threshold: 0.15`) + single 1s auto-replay clock.
+   - Stops `rAF` completely when charts finish animating, pause, or scroll out of viewport.
+   - All damping uses frame-rate-independent `damp(cur, target, lambda, dt)` (`60Hz` / `120Hz` identical speed).
+   - **Uniform Play/Pause (`❚❚ 暂停` / `▶ 播放`)** on all 16 charts; 60s auto-replay **never** hijacks a chart the user manually paused or scrubbed (`isUserPaused()`).
+   - Honors `prefers-reduced-motion: reduce` (renders final state cleanly without auto-looping).
+3. **Security, Accessibility & Responsive Sizing**
+   - All tooltips, legends, and labels use `textContent` / safe DOM builders (zero raw `innerHTML` data interpolation).
+   - Interactive elements bind pointer + touch (`pointermove`/`pointerdown`) and keyboard (`tabindex="0"`, `focus`, `Enter`/`Space`).
+   - SVGs use `aspect-ratio` + `height: auto` (zero mobile dead whitespace) and horizontally scrollable `.card-body` on `< 680px` for wide `1240px` charts (zero page-level horizontal overflow).
+
+## 6. Verification Checklist Before Delivery
+
+1. Reconcile cross-chart aggregates (e.g., `daily` totals match `repos`/breakdown totals; Waterfall start + steps === closing balance; Chord ribbons have zero collapsed arcs; Calendar Heatmap weekdays match true ISO `Date`).
+2. Verify in isolated Microsoft Edge at both desktop (`1440px`) and mobile (`390px`) in Dark and Light themes: zero console errors, `scrollWidth <= clientWidth`, every SVG non-empty and unclipped, and `ADC.scheduler.isLoopRunning()` stops when animations settle.

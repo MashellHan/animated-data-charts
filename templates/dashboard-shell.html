@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Animated Data Charts · 60fps Motion Gallery</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230e172e'/%3E%3Cstop offset='100%25' stop-color='%231b2b52'/%3E%3C/linearGradient%3E%3ClinearGradient id='b1' x1='0' y1='1' x2='0' y2='0'%3E%3Cstop offset='0%25' stop-color='%233b65bd'/%3E%3Cstop offset='100%25' stop-color='%2372a3ff'/%3E%3C/linearGradient%3E%3ClinearGradient id='b2' x1='0' y1='1' x2='0' y2='0'%3E%3Cstop offset='0%25' stop-color='%236a3cb0'/%3E%3Cstop offset='100%25' stop-color='%23ae7bf0'/%3E%3C/linearGradient%3E%3ClinearGradient id='b3' x1='0' y1='1' x2='0' y2='0'%3E%3Cstop offset='0%25' stop-color='%23a5562a'/%3E%3Cstop offset='100%25' stop-color='%23e89352'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='15' fill='url(%23bg)' stroke='%236c9bf2' stroke-opacity='0.35' stroke-width='2'/%3E%3Crect x='12' y='34' width='10' height='18' rx='3' fill='url(%23b1)'/%3E%3Crect x='27' y='22' width='10' height='30' rx='3' fill='url(%23b2)'/%3E%3Crect x='42' y='12' width='10' height='40' rx='3' fill='url(%23b3)'/%3E%3Cpath d='M17 28 L32 17 L47 10' fill='none' stroke='%23ffffff' stroke-opacity='0.75' stroke-width='2.2' stroke-linecap='round'/%3E%3Ccircle cx='47' cy='10' r='2.6' fill='%23fff'/%3E%3C/svg%3E" />
+<style>
+  :root {
+    --bg-0: #080d1a;
+    --bg-1: #0e1528;
+    --bg-rad-1: rgba(76, 114, 214, 0.22);
+    --bg-rad-2: rgba(155, 92, 224, 0.16);
+    --topbar-bg: rgba(14, 21, 38, 0.84);
+    --topbar-shadow: 0 14px 40px rgba(2, 6, 20, 0.5);
+    --card: rgba(19, 28, 50, 0.78);
+    --card-border: rgba(148, 173, 224, 0.16);
+    --card-hi: rgba(255, 255, 255, 0.08);
+    --card-shadow: 0 18px 46px rgba(2, 6, 20, 0.52);
+    --foot-bg: rgba(8, 12, 24, 0.28);
+    --foot-border: rgba(255, 255, 255, 0.06);
+    --ink: #f1f5ff;
+    --ink-strong: #ffffff;
+    --ink-2: #9ba8c7;
+    --ink-3: #7888ab;
+    --metric-grad: linear-gradient(180deg, #ffffff 0%, #c7d7ff 100%);
+    --brand-link: #9ec0ff;
+    --brand-link-line: rgba(158, 192, 255, 0.35);
+    --brand-link-hover: #ffffff;
+    --num-bg: rgba(108, 155, 242, 0.18);
+    --num-ink: #a9c7ff;
+    --play-bg: linear-gradient(180deg, #eef3ff 0%, #cfdcf8 100%);
+    --play-border: rgba(180, 205, 255, 0.35);
+    --play-ink: #0e172a;
+    --play-shadow: 0 3px 12px rgba(108, 155, 242, 0.28);
+    --sec-bg: rgba(255, 255, 255, 0.05);
+    --sec-border: rgba(255, 255, 255, 0.12);
+    --sec-hover: rgba(255, 255, 255, 0.1);
+    --sec-act-bg: rgba(108, 155, 242, 0.24);
+    --sec-act-border: rgba(108, 155, 242, 0.56);
+    --sec-act-ink: #ffffff;
+    --track: rgba(148, 173, 224, 0.18);
+    --tip-bg: rgba(9, 14, 28, 0.96);
+    --tip-border: rgba(148, 173, 224, 0.3);
+    --tip-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+    /* SVG semantic tokens */
+    --svg-ink: #eef3ff;
+    --svg-ink-hi: #ffffff;
+    --svg-ink-2: #b8c8ee;
+    --svg-ink-3: #94a3c7;
+    --svg-axis: #7f90b8;
+    --svg-grid: rgba(148, 173, 224, 0.12);
+    --svg-grid-strong: rgba(148, 173, 224, 0.32);
+    --svg-row-bg: rgba(255, 255, 255, 0.025);
+    --svg-track: rgba(255, 255, 255, 0.035);
+    --svg-badge-bg: rgba(12, 19, 36, 0.92);
+    --svg-node-bg: #0b1020;
+    --svg-scan: #eef3ff;
+    --svg-sep: rgba(8, 13, 26, 0.7);
+    --svg-shadow-color: #020614;
+    --svg-shadow-op: 0.44;
+    /* Dark Mode Series Palette */
+    --c0-from: #e89352; --c0-to: #a5562a; --c0-solid: #e58d4e;
+    --c1-from: #72a3ff; --c1-to: #3660ba; --c1-solid: #6c9bf2;
+    --c2-from: #ae7bf0; --c2-to: #6a3cb0; --c2-solid: #a774e8;
+    --c3-from: #e56189; --c3-to: #9a3153; --c3-solid: #e05c83;
+    --c4-from: #cf7d69; --c4-to: #874638; --c4-solid: #c97763;
+    --c5-from: #6ba0b2; --c5-to: #3b6474; --c5-solid: #668f9e;
+    --c6-from: #9587a3; --c6-to: #5a4e68; --c6-solid: #8d8099;
+    --c7-from: #7d83eb; --c7-to: #484da6; --c7-solid: #777de3;
+    /* Heatmap Ramps & Contrast-Safe Cell Ink (Dark) */
+    --hm-tok-0: #172546; --hm-tok-1: #28498a; --hm-tok-2: #4876d4; --hm-tok-3: #5b8ef2; --hm-tok-4: #d97736;
+    --hm-pr-0:  #1c1d3d; --hm-pr-1:  #3f327d; --hm-pr-2:  #6e4bc2; --hm-pr-3:  #935ee0; --hm-pr-4:  #d94676;
+    --hm-com-0: #162b36; --hm-com-1: #235266; --hm-com-2: #367387; --hm-com-3: #4f8ca1; --hm-com-4: #4d82eb;
+    --hm-ink-low: #f1f5ff;
+    --hm-ink-low-sub: rgba(241, 245, 255, 0.78);
+    --hm-ink-high: #ffffff;
+    --hm-ink-high-sub: rgba(255, 255, 255, 0.84);
+    --hm-cell-border: rgba(255, 255, 255, 0.14);
+  }
+  html[data-theme="light"] {
+    --bg-0: #eef3fb;
+    --bg-1: #e4ecf8;
+    --bg-rad-1: rgba(92, 134, 232, 0.16);
+    --bg-rad-2: rgba(167, 116, 232, 0.12);
+    --topbar-bg: rgba(255, 255, 255, 0.9);
+    --topbar-shadow: 0 10px 30px rgba(24, 42, 82, 0.08);
+    --card: rgba(255, 255, 255, 0.88);
+    --card-border: rgba(74, 102, 158, 0.16);
+    --card-hi: rgba(255, 255, 255, 0.96);
+    --card-shadow: 0 14px 36px rgba(24, 42, 82, 0.09);
+    --foot-bg: rgba(235, 241, 252, 0.7);
+    --foot-border: rgba(74, 102, 158, 0.12);
+    --ink: #0f172a;
+    --ink-strong: #0b1324;
+    --ink-2: #475569;
+    --ink-3: #64748b;
+    --metric-grad: linear-gradient(180deg, #0f172a 0%, #334155 100%);
+    --brand-link: #2563eb;
+    --brand-link-line: rgba(37, 99, 235, 0.35);
+    --brand-link-hover: #1d4ed8;
+    --num-bg: rgba(37, 99, 235, 0.12);
+    --num-ink: #1d4ed8;
+    --play-bg: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+    --play-border: rgba(15, 23, 42, 0.35);
+    --play-ink: #f8fafc;
+    --play-shadow: 0 3px 10px rgba(15, 23, 42, 0.18);
+    --sec-bg: rgba(15, 23, 42, 0.05);
+    --sec-border: rgba(15, 23, 42, 0.14);
+    --sec-hover: rgba(15, 23, 42, 0.09);
+    --sec-act-bg: rgba(37, 99, 235, 0.14);
+    --sec-act-border: rgba(37, 99, 235, 0.45);
+    --sec-act-ink: #1d4ed8;
+    --track: rgba(15, 23, 42, 0.15);
+    --tip-bg: rgba(255, 255, 255, 0.97);
+    --tip-border: rgba(74, 102, 158, 0.24);
+    --tip-shadow: 0 12px 28px rgba(15, 23, 42, 0.14);
+    /* SVG semantic tokens */
+    --svg-ink: #0f172a;
+    --svg-ink-hi: #0b1324;
+    --svg-ink-2: #334155;
+    --svg-ink-3: #475569;
+    --svg-axis: #52627a;
+    --svg-grid: rgba(15, 23, 42, 0.09);
+    --svg-grid-strong: rgba(15, 23, 42, 0.24);
+    --svg-row-bg: rgba(15, 23, 42, 0.025);
+    --svg-track: rgba(15, 23, 42, 0.06);
+    --svg-badge-bg: rgba(255, 255, 255, 0.95);
+    --svg-node-bg: #ffffff;
+    --svg-scan: #1e293b;
+    --svg-sep: rgba(255, 255, 255, 0.9);
+    --svg-shadow-color: #334155;
+    --svg-shadow-op: 0.12;
+    /* Light Mode Series Palette (WCAG-checked for crisp white tile labels) */
+    --c0-from: #ea580c; --c0-to: #c2410c; --c0-solid: #ea580c;
+    --c1-from: #2563eb; --c1-to: #1d4ed8; --c1-solid: #2563eb;
+    --c2-from: #7c3aed; --c2-to: #5b21b6; --c2-solid: #7c3aed;
+    --c3-from: #e11d48; --c3-to: #be123c; --c3-solid: #e11d48;
+    --c4-from: #c2593f; --c4-to: #9a3e28; --c4-solid: #c2593f;
+    --c5-from: #0d9488; --c5-to: #0f766e; --c5-solid: #0d9488;
+    --c6-from: #6d597a; --c6-to: #513f5d; --c6-solid: #6d597a;
+    --c7-from: #4f46e5; --c7-to: #3730a3; --c7-solid: #4f46e5;
+    /* Heatmap Ramps & WCAG AA Contrast-Safe Ink (Light) */
+    --hm-tok-0: #dbe4f0; --hm-tok-1: #93c5fd; --hm-tok-2: #3b82f6; --hm-tok-3: #1d4ed8; --hm-tok-4: #c2410c;
+    --hm-pr-0:  #e5e0f4; --hm-pr-1:  #c4b5fd; --hm-pr-2:  #7c3aed; --hm-pr-3:  #6d28d9; --hm-pr-4:  #be123c;
+    --hm-com-0: #d6e6ec; --hm-com-1: #7dd3fc; --hm-com-2: #0284c7; --hm-com-3: #0f766e; --hm-com-4: #1d4ed8;
+    --hm-ink-low: #0f172a;
+    --hm-ink-low-sub: #334155;
+    --hm-ink-high: #ffffff;
+    --hm-ink-high-sub: rgba(255, 255, 255, 0.88);
+    --hm-cell-border: rgba(15, 23, 42, 0.1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background:
+      radial-gradient(1400px 680px at 12% -8%, var(--bg-rad-1), transparent 60%),
+      radial-gradient(1100px 600px at 88% 2%, var(--bg-rad-2), transparent 55%),
+      linear-gradient(180deg, var(--bg-0) 0%, var(--bg-1) 100%);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Hiragino Sans GB", "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+    overflow-x: hidden;
+    transition: background 0.25s ease, color 0.2s ease;
+  }
+
+  .page {
+    max-width: 1680px;
+    margin: 0 auto;
+    padding: 18px 24px 42px;
+  }
+
+  /* Top Overview Header */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding: 14px 20px;
+    margin-bottom: 18px;
+    border-radius: 18px;
+    background: var(--topbar-bg);
+    border: 1px solid var(--card-border);
+    box-shadow: var(--topbar-shadow), inset 0 1px 0 var(--card-hi);
+  }
+  .topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .brand-badge {
+    width: 30px; height: 30px; border-radius: 9px;
+    background: linear-gradient(135deg, #6c9bf2, #a774e8);
+    display: grid; place-items: center;
+    box-shadow: 0 3px 12px rgba(108, 155, 242, 0.42);
+    flex-shrink: 0;
+  }
+  .brand-title { font-size: 16px; font-weight: 700; color: var(--ink-strong); letter-spacing: -0.01em; }
+  .brand-sub { font-size: 11.5px; color: var(--ink-2); margin-top: 2px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .brand-link {
+    color: var(--brand-link);
+    text-decoration: none;
+    border-bottom: 1px solid var(--brand-link-line);
+  }
+  .brand-link:hover { color: var(--brand-link-hover); border-color: var(--brand-link-hover); }
+
+  .kpi-strip {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    flex-wrap: wrap;
+  }
+  .kpi { text-align: right; }
+  .kpi-v {
+    font-size: 19px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    background: var(--metric-grad);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    line-height: 1.1;
+  }
+  .kpi-l { font-size: 11px; color: var(--ink-3); margin-top: 2px; }
+  .theme-toggle {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink);
+    background: var(--sec-bg);
+    border: 1px solid var(--card-border);
+    padding: 6px 13px;
+    border-radius: 999px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .theme-toggle:hover { background: var(--sec-hover); border-color: var(--sec-act-border); }
+  .theme-toggle svg { width: 14px; height: 14px; display: block; flex-shrink: 0; }
+
+  /* 12-Column Balanced Bento Grid (max 2 cards per row, strict 01..16 order, zero orphans) */
+  .bento {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 18px;
+  }
+  .span-12 { grid-column: span 12; }
+  .span-6  { grid-column: span 6; }
+
+  @media (max-width: 1020px) {
+    .span-6 { grid-column: span 12; }
+    .page { padding: 14px 14px 36px; }
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 18px;
+    box-shadow: var(--card-shadow), inset 0 1px 0 var(--card-hi);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .card-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding: 13px 16px 6px;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .card-kicker {
+    font-size: 11px;
+    color: var(--ink-2);
+    letter-spacing: 0.04em;
+    margin-bottom: 3px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .card-num {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--num-ink);
+    background: var(--num-bg);
+    padding: 1px 6px;
+    border-radius: 5px;
+    font-variant-numeric: tabular-nums;
+  }
+  .card-title {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--ink-strong);
+    line-height: 1.15;
+  }
+  .card-metric-wrap { text-align: right; }
+  .card-metric {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+    background: var(--metric-grad);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    line-height: 1.1;
+  }
+  .card-sub { font-size: 11px; color: var(--ink-2); margin-top: 2px; font-variant-numeric: tabular-nums; }
+
+  .card-ctrl {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 16px 8px;
+    flex-wrap: wrap;
+    min-height: 38px;
+  }
+  .play-btn {
+    appearance: none;
+    border: 1px solid var(--play-border);
+    background: var(--play-bg);
+    color: var(--play-ink);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 14px;
+    border-radius: 9px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    box-shadow: var(--play-shadow);
+    min-width: 78px;
+    justify-content: center;
+  }
+  .play-btn:hover { transform: translateY(-1px); }
+  .sec-btn {
+    appearance: none;
+    border: 1px solid var(--sec-border);
+    background: var(--sec-bg);
+    color: var(--ink);
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 6px 11px;
+    border-radius: 9px;
+    cursor: pointer;
+  }
+  .sec-btn:hover { background: var(--sec-hover); }
+  .sec-btn.active {
+    background: var(--sec-act-bg);
+    border-color: var(--sec-act-border);
+    color: var(--sec-act-ink);
+  }
+  .play-btn:focus-visible, .sec-btn:focus-visible, .theme-toggle:focus-visible, svg [tabindex="0"]:focus-visible {
+    outline: 2px solid #6c9bf2;
+    outline-offset: 2px;
+  }
+  .ctrl-note { font-size: 11.5px; color: var(--ink-2); }
+
+  .scrubber-wrap { flex: 1; min-width: 150px; padding: 4px 0 8px; }
+  .scrubber {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--track);
+    outline: none;
+    cursor: pointer;
+  }
+  .scrubber::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #fff;
+    border: 3px solid #6c9bf2;
+    box-shadow: 0 0 0 3px rgba(108, 155, 242, 0.26);
+    cursor: pointer;
+  }
+  .scrubber-ticks {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    color: var(--ink-3);
+    margin-top: 5px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Responsive SVG containers: crisp aspect ratio on desktop, zero dead whitespace on mobile */
+  .card-body {
+    padding: 4px 16px 14px;
+    flex: 1;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .svg-full {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1240 / 350;
+    max-height: 400px;
+    display: block;
+  }
+  .svg-full.svg-320 {
+    aspect-ratio: 1240 / 320;
+    max-height: 360px;
+  }
+  .svg-half {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 640 / 320;
+    max-height: 380px;
+    display: block;
+  }
+
+  @media (max-width: 680px) {
+    .topbar { padding: 12px 14px; }
+    .kpi-strip { width: 100%; justify-content: space-between; gap: 12px; }
+    .kpi { text-align: left; }
+    .card-head { padding: 12px 14px 4px; }
+    .card-ctrl { padding: 4px 14px 6px; }
+    .card-body { padding: 4px 12px 12px; }
+    /* Keep wide 1240px time-series/flow charts legible inside horizontally scrollable card-body without overflowing page */
+    .svg-full { min-width: 680px; }
+    .svg-half { min-width: 0; }
+  }
+
+  .card-foot {
+    padding: 9px 16px 11px;
+    border-top: 1px solid var(--foot-border);
+    background: var(--foot-bg);
+    font-size: 11px;
+    color: var(--ink-3);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .legend { display: flex; gap: 10px; flex-wrap: wrap; }
+  .leg-item { display: inline-flex; align-items: center; gap: 5px; color: var(--ink-2); font-size: 11px; }
+  .leg-dot { width: 9px; height: 9px; border-radius: 3px; }
+
+  .tooltip {
+    position: fixed;
+    pointer-events: none;
+    z-index: 90;
+    background: var(--tip-bg);
+    border: 1px solid var(--tip-border);
+    border-radius: 10px;
+    padding: 8px 11px;
+    font-size: 12px;
+    color: var(--ink);
+    box-shadow: var(--tip-shadow);
+    opacity: 0;
+    transform: translateY(4px);
+    transition: opacity 0.12s ease, transform 0.12s ease;
+    font-variant-numeric: tabular-nums;
+    max-width: 280px;
+  }
+  .tooltip.show { opacity: 1; transform: translateY(0); }
+  .tooltip .t-title { font-weight: 700; color: var(--ink-strong); margin-bottom: 4px; display: flex; align-items: center; gap: 6px; }
+  .tooltip .t-dot { width: 8px; height: 8px; border-radius: 3px; flex-shrink: 0; }
+  .tooltip .t-row { display: flex; justify-content: space-between; gap: 14px; color: var(--ink-2); line-height: 1.5; }
+  .tooltip .t-row b { color: var(--ink-strong); }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: 0.01ms !important; }
+  }
+</style>
+<script>
+(() => {
+  try {
+    const saved = localStorage.getItem('adc-theme');
+    document.documentElement.setAttribute('data-theme', saved === 'light' ? 'light' : 'dark');
+  } catch (_) {
+    document.documentElement.setAttribute('data-theme', 'dark');
+  }
+})();
+</script>
+</head>
+<body>
+<div class="page">
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="brand-badge" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <rect x="1.5" y="9" width="3" height="5.5" rx="1" fill="#fff"/>
+          <rect x="6.5" y="5" width="3" height="9.5" rx="1" fill="#fff"/>
+          <rect x="11.5" y="1.5" width="3" height="13" rx="1" fill="#fff"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">Animated Data Charts · 16-Chart Motion Gallery</div>
+        <div class="brand-sub">
+          <span>Zero-Dependency SVG Agent Skill</span>
+          <span>·</span>
+          <a class="brand-link" href="https://github.com/MashellHan/animated-data-charts" target="_blank" rel="noopener">github.com/MashellHan/animated-data-charts</a>
+        </div>
+      </div>
+    </div>
+    <div class="kpi-strip">
+      <div class="kpi"><div class="kpi-v" id="topTok">—</div><div class="kpi-l">30 天总 Token</div></div>
+      <div class="kpi"><div class="kpi-v" id="topPr">—</div><div class="kpi-l">30 天总 PR</div></div>
+      <div class="kpi"><div class="kpi-v" id="topCom">—</div><div class="kpi-l">30 天总 Commit</div></div>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle Dark / Light Theme">
+        <span id="themeIcon" aria-hidden="true"></span>
+        <span id="themeLabel">Dark</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Expanded 16-Chart Balanced Bento Grid (Strict 01 -> 16 order, zero orphans) -->
+  <main class="bento">
+    <section class="card span-12" id="card-race">
+      <div class="card-head">
+        <div>
+          <div class="card-kicker"><span class="card-num">01</span>模型算力轨迹 · Bar Chart Race</div>
+          <h2 class="card-title">模型 Token 竞速排行榜</h2>
+        </div>
+        <div class="card-metric-wrap">
+          <div class="card-metric" id="m-race">—</div>
+          <div class="card-sub" id="s-race">累计 Token</div>
+        </div>
+      </div>
+      <div class="card-ctrl" id="c-race"></div>
+      <div class="card-body"><svg class="svg-full" id="svg-race" viewBox="0 0 1240 350"></svg></div>
+      <div class="card-foot"><span>多阶段排名动态超车 · 自适应坐标轴与平滑插值</span><div class="legend" id="l-race"></div></div>
+    </section>
+
+    <section class="card span-6" id="card-treemap">
+      <div class="card-head">
+        <div>
+          <div class="card-kicker"><span class="card-num">02</span>实时面积演化与下钻 · Treemap</div>
+          <h2 class="card-title" id="t-treemap">动态矩形树图</h2>
+        </div>
+        <div class="card-metric-wrap">
+          <div class="card-metric" id="m-treemap">—</div>
+          <div class="card-sub" id="s-treemap">模型面积实时演化</div>
+        </div>
+      </div>
+      <div class="card-ctrl" id="c-treemap"></div>
+      <div class="card-body"><svg class="svg-half" id="svg-treemap" viewBox="0 0 640 320"></svg></div>
+      <div class="card-foot"><span>支持模型时间轴演化 & 8 大仓库点击下钻</span></div>
+    </section>
+
+    <section class="card span-6" id="card-morph">
+      <div class="card-head">
+        <div>
+          <div class="card-kicker"><span class="card-num">03</span>无缝几何过渡 · Chart Morph</div>
+          <h2 class="card-title">环形图 ↔ 柱状图变形</h2>
+        </div>
+        <div class="card-metric-wrap">
+          <div class="card-metric" id="m-morph">—</div>
+          <div class="card-sub">30 天模型占比 · 1.65s 柔和插值</div>
+        </div>
+      </div>
+      <div class="card-ctrl" id="c-morph"></div>
+      <div class="card-body"><svg class="svg-half" id="svg-morph" viewBox="0 0 640 320"></svg></div>
+      <div class="card-foot"><span>默认开启自动循环变形 · 极坐标↔直角坐标逐顶点精确插值</span></div>
+    </section>
+
+    <section class="card span-12" id="card-unit">
+      <div class="card-head">
+        <div>
+          <div class="card-kicker"><span class="card-num">04</span>颗粒度数量对比 · Unit Chart</div>
+          <h2 class="card-title">PR 产出单位矩阵图</h2>
+        </div>
+        <div class="card-metric-wrap">
+          <div class="card-metric" id="m-unit">—</div>
+          <div class="card-sub" id="s-unit">弹簧飞入与阵型重排</div>
+        </div>
+      </div>
+      <div class="card-ctrl" id="c-unit"></div>
+      <div class="card-body"><svg class="svg-full svg-320" id="svg-unit" viewBox="0 0 1240 320"></svg></div>
+      <div class="card-foot"><span>按分组 / 类别对比 / 动态波浪矩阵实时重排 · 与顶部 KPI 总 PR 严格一致</span></div>
+    </section>
+
+    <section class="card span-12" id="card-sankey">
+      <div class="card-head">
+        <div>
+          <div class="card-kicker"><span class="card-num">05</span>算力分流接力流向 · Sankey Diagram</div>
+          <h2 class="card-title">Token 消耗动态桑基图</h2>
+        </div>
+        <div class="card-metric-wrap">
+          <div class="card-metric" id="m-sankey">—</div>
+          <div class="card-sub" id="s-sankey">左→中→右分阶段接力流淌</div>
+        </div>
+      </div>
+      <div class="card-ctrl" id="c-sankey"></div>
+      <div class="card-body"><svg class="svg-full" id="svg-sankey" viewBox="0 0 1240 350"></svg></div>
+      <div class="card-foot"><span>源节点 → 第一级流带 → 缓存/新增分流 → 第二级流带 → 模型去向（分模型独立缓存命中率）</span><div class="legend" id="l-sankey"></div></div>
+    </section>
+
+    <section class="card span-6" id="card-bubble">
+      <div class="card-head">
+        <div>
+          <div class="card-kicker"><span class="card-num">06</span>三维动态轨迹 · Animated Bubble Chart</div>
+          <h2 class="card-title">模型使用强度动态气泡图</h2>
+        </div>
+        <div class="card-metric-wrap">
+          <div class="card-metric" id="m-bubble">—</div>
+          <div class="card-sub" id="s-bubble">X 活跃天 × Y 日均强度 × 面积总量</div>
+        </div>
+      </div>
+      <div class="card-ctrl" id="c-bubble"></div>
+      <div class="card-body"><svg class="svg-half" id="svg-bubble" viewBox="0 0 640 320"></svg></div>
+      <div class="card-foot"><span>自适应坐标轴 · 3.4px 高亮发光轨迹尾迹</span></div>
+    </section>
+
+    <section class="card span-6" id="card-stream">
+      <div class="card-head">
+        <div>
+          <div class="card-kicker"><span class="card-num">07</span>多模型潮汐波动 · Streamgraph</div>
+          <h2 class="card-title">模型算力流动流图</h2>
+        </div>
+        <div class="card-metric-wrap">
+          <div class="card-metric" id="m-stream">—</div>
+          <div class="card-sub" id="s-stream">亚像素丝滑展开 · 滑过逐日扫描</div>
+        </div>
+      </div>
+      <div class="card-ctrl" id="c-stream"></div>
+      <div class="card-body"><svg class="svg-half" id="svg-stream" viewBox="0 0 640 320"></svg></div>
+      <div class="card-foot"><span>Silhouette 居中基线 · 连续浮点插值扫描线</span></div>
+    </section>
+
+    <section class="card span-12" id="card-waterfall">
+      <div class="card-head">
+        <div>
+          <div class="card-kicker"><span class="card-num">08</span>结构拆解与结余 · Waterfall Chart</div>
+          <h2 class="card-title">30 天 Token 缓存扣减与净新增瀑布图</h2>
+        </div>
+        <div class="card-metric-wrap">
+          <div class="card-metric" id="m-waterfall">—</div>
+          <div class="card-sub" id="s-waterfall">非缓存净新增结余</div>
+        </div>
+      </div>
+      <div class="card-ctrl" id="c-waterfall"></div>
+      <div class="card-body"><svg class="svg-full svg-320" id="svg-waterfall" viewBox="0 0 1240 320"></svg></div>
+      <div class="card-foot"><span>数学严格守恒：总算力 − 各模型缓存命中读取 = 非缓存净新增结余</span></div>
+    </section>
+
+    <section class="card span-12" id="card-linerace">
+      <div class="card-head">
+        <div>
+          <div class="card-kicker"><span class="card-num">09</span>曲线实时竞速 · Line Chart Race</div>
+          <h2 class="card-title">模型累计算力折线竞速</h2>
+        </div>
+        <div class="card-metric-wrap">
+          <div class="card-metric" id="m-linerace">—</div>
+          <div class="card-sub" id="s-linerace">领跑曲线实时超车</div>
+        </div>
+      </div>
+      <div class="card-ctrl" id="c-linerace"></div>
+      <div class="card-body"><svg class="svg-full svg-320" id="svg-linerace" viewBox="0 0 1240 320"></svg></div>
+      <div class="card-foot"><span>发光平滑曲线随时间轴同步绘制 · 双向有界防碰撞排位徽章</span><div class="legend" id="l-linerace"></div></div>
+    </section>
+
+    <section class="card span-6" id="card-radar">
+      <div class="card-head">
+        <div>
+          <div class="card-kicker"><span class="card-num">10</span>多维能力形态 · Animated Radar</div>
+          <h2 class="card-title">模型六维能力动态雷达图</h2>
+        </div>
+        <div class="card-metric-wrap">
+          <div class="card-metric" id="m-radar">—</div>
+          <div class="card-sub" id="s-radar">阶段演化 · 发光面积变形</div>
+        </div>
+      </div>
+      <div class="card-ctrl" id="c-radar"></div>
+      <div class="card-body"><svg class="svg-half" id="svg-radar" viewBox="0 0 640 320"></svg></div>
+      <div class="card-foot"><span>6 项指标全部基于真实数据计算 · 三阶段平滑膨胀变形</span></div>
+    </section>
+
+    <section class="card span-6" id="card-sunburst">
+      <div class="card-head">
+        <div>
+          <div class="card-kicker"><span class="card-num">11</span>多层层级下钻 · Zoomable Sunburst</div>
+          <h2 class="card-title">代码产出旭日图</h2>
+        </div>
+        <div class="card-metric-wrap">
+          <div class="card-metric" id="m-sunburst">—</div>
+          <div class="card-sub" id="s-sunburst">点击扇区旋转放大下钻</div>
+        </div>
+      </div>
+      <div class="card-ctrl" id="c-sunburst"></div>
+      <div class="card-body"><svg class="svg-half" id="svg-sunburst" viewBox="0 0 640 320"></svg></div>
+      <div class="card-foot"><span>Personal / Enterprise → 8 大仓库 → PR / Commit 径向展开</span></div>
+    </section>
+
+    <section class="card span-6" id="card-heatmap">
+      <div class="card-head">
+        <div>
+          <div class="card-kicker"><span class="card-num">12</span>时间强度波浪 · Calendar Heatmap</div>
+          <h2 class="card-title">30 天活跃热力矩阵</h2>
+        </div>
+        <div class="card-metric-wrap">
+          <div class="card-metric" id="m-heatmap">—</div>
+          <div class="card-sub" id="s-heatmap">按真实星期日历波浪依次点亮</div>
+        </div>
+      </div>
+      <div class="card-ctrl" id="c-heatmap"></div>
+      <div class="card-body"><svg class="svg-half" id="svg-heatmap" viewBox="0 0 640 320"></svg></div>
+      <div class="card-foot"><span>按真实 ISO 星期对齐 · 支持 Token / PR / Commit 切换与亮暗高对比度</span></div>
+    </section>
+
+    <section class="card span-6" id="card-funnel">
+      <div class="card-head">
+        <div>
+          <div class="card-kicker"><span class="card-num">13</span>转化漏斗灌注 · Animated Funnel</div>
+          <h2 class="card-title">PR 研发交付转化漏斗</h2>
+        </div>
+        <div class="card-metric-wrap">
+          <div class="card-metric" id="m-funnel">—</div>
+          <div class="card-sub" id="s-funnel">端到端发布转化率</div>
+        </div>
+      </div>
+      <div class="card-ctrl" id="c-funnel"></div>
+      <div class="card-body"><svg class="svg-half" id="svg-funnel" viewBox="0 0 640 320"></svg></div>
+      <div class="card-foot"><span>梯形转化层逐级从上向下灌注展开 · 实时标注步进转化率</span></div>
+    </section>
+
+    <section class="card span-6" id="card-chord">
+      <div class="card-head">
+        <div>
+          <div class="card-kicker"><span class="card-num">14</span>环形协作关联 · Chord Diagram</div>
+          <h2 class="card-title">模型协同调用弦图</h2>
+        </div>
+        <div class="card-metric-wrap">
+          <div class="card-metric" id="m-chord">—</div>
+          <div class="card-sub" id="s-chord">悬停弧段高亮全连接</div>
+        </div>
+      </div>
+      <div class="card-ctrl" id="c-chord"></div>
+      <div class="card-body"><svg class="svg-half" id="svg-chord" viewBox="0 0 640 320"></svg></div>
+      <div class="card-foot"><span>精确双向弧长分配零截断 · 贝塞尔弦带与轨道脉冲粒子</span></div>
+    </section>
+
+    <section class="card span-6" id="card-beeswarm">
+      <div class="card-head">
+        <div>
+          <div class="card-kicker"><span class="card-num">15</span>物理排斥蜂群 · Animated Beeswarm</div>
+          <h2 class="card-title">单日算力分布蜂群图</h2>
+        </div>
+        <div class="card-metric-wrap">
+          <div class="card-metric" id="m-beeswarm">—</div>
+          <div class="card-sub" id="s-beeswarm">弹性避让成簇 · 一键切换维度重组</div>
+        </div>
+      </div>
+      <div class="card-ctrl" id="c-beeswarm"></div>
+      <div class="card-body"><svg class="svg-half" id="svg-beeswarm" viewBox="0 0 640 320"></svg></div>
+      <div class="card-foot"><span>车道内碰撞排斥成簇 · 单轴总览 ↔ 按系列分层平滑重组</span></div>
+    </section>
+
+    <section class="card span-12" id="card-bump">
+      <div class="card-head">
+        <div>
+          <div class="card-kicker"><span class="card-num">16</span>名次丝带起伏 · Bump / Slope Chart</div>
+          <h2 class="card-title">周度模型排名动态坡度图</h2>
+        </div>
+        <div class="card-metric-wrap">
+          <div class="card-metric" id="m-bump">—</div>
+          <div class="card-sub" id="s-bump">多期排名跃迁 · 悬停高亮单条轨迹</div>
+        </div>
+      </div>
+      <div class="card-ctrl" id="c-bump"></div>
+      <div class="card-body"><svg class="svg-full svg-320" id="svg-bump" viewBox="0 0 1240 320"></svg></div>
+      <div class="card-foot"><span>左→右丝滑描边展开 · 直观呈现阶段领跑与反超轨迹</span><div class="legend" id="l-bump"></div></div>
+    </section>
+  </main>
+</div>
+
+<div class="tooltip" id="tooltip" role="status" aria-live="polite"></div>
+
+<script>
+const RAW = __DATA_JSON__;
+__CORE_JS__
+__CHARTS_JS__
+
+(() => {
+  const A = window.ADC;
+  const DATA = A.normalizeData(RAW);
+
+  document.getElementById('topTok').textContent = A.fmtNum(DATA.totalTok);
+  document.getElementById('topPr').textContent = A.fmtInt(DATA.totalPr);
+  document.getElementById('topCom').textContent = A.fmtInt(DATA.totalCom);
+
+  const cards = [
+    ['bar-race',         'race'],
+    ['treemap',          'treemap'],
+    ['chart-morph',      'morph'],
+    ['unit-chart',       'unit'],
+    ['sankey',           'sankey'],
+    ['bubble',           'bubble'],
+    ['streamgraph',      'stream'],
+    ['waterfall',        'waterfall'],
+    ['line-race',        'linerace'],
+    ['radar',            'radar'],
+    ['sunburst',         'sunburst'],
+    ['calendar-heatmap', 'heatmap'],
+    ['funnel',           'funnel'],
+    ['chord',            'chord'],
+    ['beeswarm',         'beeswarm'],
+    ['bump',             'bump']
+  ];
+
+  cards.forEach(([chartId, slug]) => {
+    A.mount(chartId, {
+      card: document.getElementById(`card-${slug}`),
+      svg: document.getElementById(`svg-${slug}`),
+      ctrl: document.getElementById(`c-${slug}`),
+      metricEl: document.getElementById(`m-${slug}`),
+      subEl: document.getElementById(`s-${slug}`),
+      titleEl: document.getElementById(`t-${slug}`),
+      legendEl: document.getElementById(`l-${slug}`)
+    }, DATA);
+  });
+
+  // Dark / Light Theme Toggle (persisted in localStorage)
+  const btn = document.getElementById('themeToggle');
+  const iconEl = document.getElementById('themeIcon');
+  const lblEl = document.getElementById('themeLabel');
+  if (btn) {
+    const MOON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+    const SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
+    function syncUI() {
+      const t = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+      iconEl.innerHTML = t === 'light' ? SUN : MOON;
+      lblEl.textContent = t === 'light' ? 'Light' : 'Dark';
+      btn.setAttribute('aria-pressed', String(t === 'light'));
+      btn.title = t === 'light' ? 'Switch to Dark Mode' : 'Switch to Light Mode';
+    }
+    btn.addEventListener('click', () => {
+      const cur = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+      const next = cur === 'light' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem('adc-theme', next); } catch (_) {}
+      syncUI();
+    });
+    syncUI();
+  }
+})();
+</script>
+</body>
+</html>
